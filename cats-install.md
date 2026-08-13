@@ -1,0 +1,73 @@
+# cats install
+
+```
+cats install <recipe|shortcut|winget-id> [more names]
+```
+
+Installs software. Each parameter is resolved as described in [The cats command](The-cats-command):
+recipe, `Cats.`-prefixed recipe, shortcut, and finally winget.
+
+## Recipes
+
+| Recipe | Installs |
+|---|---|
+| [Acronis.Agent](Recipe-Acronis.Agent) | Acronis Snap Deploy Agent |
+| [Adobe.Acrobat.Reader](Recipe-Adobe.Acrobat.Reader) | Acrobat Reader, 32 or 64 bit as the machine requires |
+| [BgInfo](Recipe-BgInfo) | Sysinternals BgInfo into `C:\Admin\Apps`, runnable by all users |
+| [Cats.Base](Recipe-Cats.Base) | Chrome, Firefox, VLC, Acrobat Reader |
+| [Cats.Utils](Recipe-Cats.Utils) | BgInfo and the Acronis agent |
+| [G360.Support](Recipe-G360.Support) | The G360 support tool plus its desktop shortcut |
+| [Google.GWSMO](Recipe-Google.GWSMO) | Google Workspace Sync for Microsoft Outlook |
+| [HPSA9](Recipe-HPSA9) | HP Support Assistant 9, attended |
+| [Microsoft.Office](Recipe-Microsoft.Office) | Microsoft 365 Apps through the Office Deployment Tool |
+| [TeamViewerQS](Recipe-TeamViewerQS) | TeamViewer QuickSupport for every user of the machine |
+
+## Shortcuts
+
+Plain winget aliases:
+
+| Shortcut | Package |
+|---|---|
+| `Chrome` | `Google.Chrome` |
+| `Firefox` | `Mozilla.Firefox` |
+| `VLC` | `VideoLAN.VLC` |
+| `intelDASA` | `Intel.IntelDriverAndSupportAssistant` |
+| `gDrive` | `Google.GoogleDrive` |
+| `qGIS` | `OSGeo.QGIS_LTR` |
+| `WireGuard` | `WireGuard.WireGuard` |
+| `WindowsApp` | `Microsoft.WindowsApp` (Windows App / Remote Desktop) |
+
+Aliases of recipes: `GWSMO` → `Google.GWSMO`, `Acrobat` → `Adobe.Acrobat.Reader`.
+
+## Anything else goes to winget
+
+A name that is neither a recipe nor a shortcut is passed to winget with a warning:
+
+```bat
+cats install 7zip.7zip
+```
+
+## How winget is called
+
+Recipes and shortcuts both go through `cats-install-winget.bat <id> [switch] [switch]`, which:
+
+1. runs `winget search <id>` and counts exact matches;
+   * **more than one match** → error, exit `2`. Use a fully qualified package id;
+   * **no match** → error, exit `2`;
+2. runs `winget list --id <id>` to see whether the package is already on the machine;
+   * **absent** → `winget install`, exit `0`;
+   * **present** → `winget upgrade`, exit `1`.
+
+`--accept-package-agreements` and `--accept-source-agreements` are always passed, so an install never
+stops on a licence prompt. Extra switches given to the helper — `--silent`, `--location <path>` — are
+forwarded to winget.
+
+Because the search is a text match on the package name, a short id can be ambiguous: prefer the full id
+(`Google.Chrome`, not `Chrome`) when calling winget directly.
+
+## Recipes that do not use winget
+
+`Acronis.Agent`, `Google.GWSMO`, `G360.Support` and `HPSA9` download their own installer from the vendor
+or from the CopyCats storage bucket. `TeamViewerQS` downloads from the vendor and falls back to winget
+only if that download produced no executable. `HPSA9` has **no** winget fallback: no manifest for HP
+Support Assistant exists in `microsoft/winget-pkgs`, only unfulfilled package requests.

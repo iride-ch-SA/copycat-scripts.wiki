@@ -1,0 +1,84 @@
+# The cats command
+
+```
+cats <verb> <parameter> [more parameters]
+```
+
+`cats.bat` is a dispatcher and nothing else. It validates that a verb and at least one parameter were
+given, accepts the winget source agreements on the first run of each user, and then calls
+`C:\Admin\Scripts\cats-<verb>.bat` with the remaining arguments.
+
+## Verbs
+
+| Verb | State | Page |
+|---|---|---|
+| `install` | implemented | [cats install](cats-install) |
+| `update` | implemented | [cats update](cats-update) |
+| `prepare` | implemented | [cats prepare](cats-prepare) |
+| `create` | implemented | [cats create](cats-create) |
+| `clean` | implemented | [cats clean](cats-clean) |
+| `uninstall` | **not implemented** — prints the call and does nothing | — |
+| `set` | **not implemented** — prints the call and does nothing | — |
+| `backup` | **not implemented** — calls `cats-backup.bat`, which does not exist in the repository | — |
+
+## How a parameter is resolved
+
+Each verb script loops over the parameters it is given and, for every one of them, resolves in this
+order:
+
+1. `C:\Admin\Scripts\cats-recipes\<name>.bat` — if it exists, it is called as
+   `<name>.bat <verb> <remaining parameters>`;
+2. `C:\Admin\Scripts\cats-recipes\Cats.<name>.bat` — the `Cats.` prefix is implicit, which is why
+   `cats update Scripts` and `cats update Cats.Scripts` are the same command;
+3. a **shortcut** hardcoded in that verb script — for `install` a winget package id, for the other verbs
+   a block of inline commands;
+4. for `install` only: anything else is passed straight to winget as a package id.
+
+The file name of a recipe **is** its command name. Adding `cats-recipes\Foo.bat` makes `cats install Foo`
+work with no other change anywhere.
+
+## Shorthand
+
+* **Case is irrelevant.** The pages of this wiki use mixed case for readability only.
+* **`Cats.` is optional.** `cats prepare AdminFolders` = `cats prepare Cats.AdminFolders`.
+* **Several parameters at once.** The verb scripts loop over every argument, so
+  `cats install Chrome Firefox VLC` is valid.
+
+## Extra arguments
+
+Recipes that take a further argument — `cats update Scripts reset`, `cats create User mario ask`,
+`cats prepare User mario hide` — receive it as the parameter after the recipe name. Note that the verb
+scripts forward `%2 %3 %4 ...` positionally, so **combining a multi-parameter recipe call with other
+parameters in the same command line is not supported**: run one recipe per command when it takes
+arguments of its own.
+
+## Exit codes
+
+The convention across the toolset:
+
+| Code | Meaning |
+|---|---|
+| `0` | done |
+| `1` | nothing to do, or a non-blocking warning — already installed, already up to date, optional step skipped |
+| `2` | error, or a verb the recipe does not implement |
+| `3` | `cats-install-winget.bat` only: the winget search returned nothing usable |
+
+`cats.bat` itself always exits `0` after dispatching, and exits `2` when the verb or the parameter is
+missing. Do not build automation on the dispatcher's exit code — read the recipe's own output.
+
+## Console output
+
+Every script writes progress with ANSI colours and a fixed label column:
+
+```
+EXECUTING : CopyCat Scripts
+STARTING  : CopyCat Install
+RECIPE    : Downloading TeamViewer QuickSupport
+WINGET    : Installing Google.Chrome
+WARNING   : ...
+ERROR     : ...
+DONE      : CopyCat Install
+```
+
+If you see raw `[36m` sequences instead of colours, the file lost its literal ESC bytes — see
+[Writing a recipe](Writing-a-recipe).

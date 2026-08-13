@@ -1,0 +1,33 @@
+# Recipe index
+
+A recipe is a single `.bat` file in `C:\Admin\Scripts\cats-recipes\`. Its **file name is its command
+name**, the `Cats.` prefix is optional when typing it, and its first argument is the verb. A recipe
+that does not implement the verb it is given exits `2` and does nothing.
+
+| Recipe | install | update | prepare | create | clean |
+|---|:--:|:--:|:--:|:--:|:--:|
+| [Acronis.Agent](Recipe-Acronis.Agent) | yes | – | – | – | – |
+| [Adobe.Acrobat.Reader](Recipe-Adobe.Acrobat.Reader) | yes | – | – | – | – |
+| [BgInfo](Recipe-BgInfo) | yes | – | – | – | – |
+| [Cats.AdminFolders](Recipe-Cats.AdminFolders) | – | – | yes | – | – |
+| [Cats.Base](Recipe-Cats.Base) | yes | – | – | – | – |
+| [Cats.Scripts](Recipe-Cats.Scripts) | – | yes | yes | – | – |
+| [Cats.Utils](Recipe-Cats.Utils) | yes | – | yes | – | – |
+| [G360.Support](Recipe-G360.Support) | yes | – | – | – | – |
+| [Google.GWSMO](Recipe-Google.GWSMO) | yes | – | – | – | – |
+| [HID](Recipe-HID) | – | – | – | yes | – |
+| [HPSA9](Recipe-HPSA9) | yes | – | – | – | – |
+| [Microsoft.Office](Recipe-Microsoft.Office) | yes | yes | – | – | – |
+| [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – |
+| [User](Recipe-User) | – | – | yes | yes | yes |
+
+Where a package comes from:
+
+| Source | Recipes |
+|---|---|
+| winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only) |
+| Vendor download | Google.GWSMO, HPSA9, TeamViewerQS (winget as fallback) |
+| CopyCats storage bucket | Acronis.Agent, G360.Support |
+| No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, HID, User |
+
+To add one of your own, see [Writing a recipe](Writing-a-recipe).

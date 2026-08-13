@@ -1,0 +1,48 @@
+# Deployment scripts
+
+Called directly from `C:\Admin\Scripts`, not through `cats`. All require an elevated prompt.
+
+## rm-winget-source.bat
+
+Removes the `Microsoft.Winget.Source` package, both per user (`Remove-AppxPackage -AllUsers`) and from
+provisioning (`Remove-AppxProvisionedPackage -Online`).
+
+**Required before sysprep**, which otherwise fails on that package. **Do not reboot between this script
+and sysprep**: the package comes back. The script refuses to run without administrator rights.
+
+## sysprep.bat
+
+```
+%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown /unattend:C:\Admin\Scripts\config\autounattend.xml
+```
+
+Generalises the installation and **shuts the machine down**. One line, no checks: everything that has
+to happen before — `rm-winget-source.bat`, cleanup, the last updates — is the operator's
+responsibility. The answer file is [`config\autounattend.xml`](Configuration-Files).
+
+Sealing order: updates → `cats clean` as needed → `rm-winget-source.bat` → `sysprep.bat`, no reboot in
+between.
+
+## rename-pc.bat
+
+Builds a random name `PC-XXXXXXXXX` (9 characters from `A-Z0-9`) and runs
+`Rename-Computer -Restart`. **The machine reboots immediately**, with no confirmation. Use it on a
+freshly deployed Wild Cat before joining it to a domain or tenant.
+
+## deploy-userlogin.bat
+
+Registers `C:\Admin\Scripts\userlogin.bat` as a scheduled task named `Run userlogin script`, triggered
+`onlogon`, creating an empty `userlogin.bat` first if it is missing. Then it opens `taskschd.msc`,
+because one step is left to do by hand: **change the task principal to the Users group**, so that it
+runs for every user and not only for the one who created it.
+
+## userlogin.bat
+
+The script the scheduled task runs at every sign-in:
+
+1. calls [`set-background.bat`](Scripts-Configuration);
+2. calls `C:\Admin\Others\%username%.bat` if it exists — per-user customisation;
+3. calls `C:\Admin\Others\userlogin.bat` if it exists — per-machine customisation.
+
+Both hooks live in `C:\Admin\Others`, outside version control: that is where machine-specific logic
+belongs, so that `cats update Scripts` never overwrites it.

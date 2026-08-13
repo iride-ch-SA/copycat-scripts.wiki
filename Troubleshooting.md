@@ -1,0 +1,21 @@
+# Troubleshooting
+
+| Symptom | Cause and remedy |
+|---|---|
+| `'cats' is not recognized` | `C:\Admin\Scripts` is not on the PATH, or the shell was opened before it was added. Run `cats prepare Scripts` from `C:\Admin\Scripts` and reopen `cmd` |
+| A command changes nothing and no error is shown | The prompt is not elevated. Use `cmda`, then run it again |
+| The console shows `[36mRECIPE` instead of colours | The file lost its literal ESC bytes — a file editing accident, see [Writing a recipe](Writing-a-recipe). Cosmetic, but it means the file was rewritten by a tool that dropped `0x1B` |
+| winget stops on a question about the source terms | `cats-winget-accept.bat` did not run for this user, or `winget` is unavailable for it. Run any `cats` command from that user's session, or `winget list --accept-source-agreements` by hand |
+| `Winget has more than one package for X` | The search matched several packages. Call `cats install <full.package.id>` |
+| `Package X cannot be found in winget` | Wrong id, or the source is not reachable. Check with `winget search X` |
+| `cats update Windows` fails on `Import-Module PSWindowsUpdate` | The module is missing. `cats prepare win-updates`, once per machine |
+| Office installation seems to hang for half an hour | It does not: `Display Level="None"` suppresses every interface. Let it finish |
+| `cats update Microsoft.Office` exits 2 | `OfficeC2RClient.exe` is missing: the installation is not Click-to-Run and cannot be updated this way |
+| HPSA setup says "incompatible with the operating system in use" | The SoftPaq was extracted and `Setup.exe` run separately. The recipe must run the SoftPaq in one step, under its original name — [HPSA9](Recipe-HPSA9) |
+| HPSA exits `-5` | The HP Fusion services are missing or stopped. HPSA 9 requires them and does not install them; a machine imaged from a template does not have them |
+| HP Support Assistant does not appear after a successful install | It is a packaged app: it shows up at the **next user logon** |
+| sysprep fails | `Microsoft.Winget.Source` is still provisioned. Run `rm-winget-source.bat`, **do not reboot**, then `sysprep.bat` |
+| No wallpaper on a Wild Cat | Older scripts left the machine bare when no profile existed. Run `cats update Scripts`, then `set-background.bat`; it now downloads the `Trust` image as a last resort and installs BgInfo if missing |
+| The desktop shortcut `Supporto IT` opens the "How do you want to open this file?" dialog | It is a symbolic link without an extension — a known weakness of [G360.Support](Recipe-G360.Support) |
+| `cats update Scripts` does nothing | `git` missing or not on the PATH; check `git --version`. The repository is the only distribution channel |
+| A local change to `C:\Admin\Scripts` was lost | Expected: `cats update Scripts reset` deletes and re-clones the folder. Machine-specific material belongs in `C:\Admin\Others` |
