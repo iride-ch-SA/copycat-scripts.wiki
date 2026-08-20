@@ -5,6 +5,7 @@
 | `'cats' is not recognized` | `C:\Admin\Scripts` is not on the PATH, or the shell was opened before it was added. Run `cats prepare Scripts` from `C:\Admin\Scripts` and reopen `cmd` |
 | A command changes nothing and no error is shown | The prompt is not elevated. Use `cmda`, then run it again |
 | The console shows `[36mRECIPE` instead of colours | The file lost its literal ESC bytes — a file editing accident, see [Writing a recipe](Writing-a-recipe). Cosmetic, but it means the file was rewritten by a tool that dropped `0x1B` |
+| The console shows `←[36mRECIPE`, arrow included, on a line printed after an installer | The ESC byte is there, the console is not interpreting it: a graphical installer left the virtual-terminal mode off when it returned. Cosmetic, and it rights itself at the next child process. Recipes should colour post-installer lines with `Write-Host`, see [Writing a recipe](Writing-a-recipe#colours) |
 | winget stops on a question about the source terms | `cats-winget-accept.bat` did not run for this user, or `winget` is unavailable for it. Run any `cats` command from that user's session, or `winget list --accept-source-agreements` by hand |
 | `Winget has more than one package for X` | The search matched several packages. Call `cats install <full.package.id>` |
 | `Package X cannot be found in winget` | Wrong id, or the source is not reachable. Check with `winget search X` |

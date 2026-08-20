@@ -15,7 +15,8 @@ Generation Laptop GPU: detection, lookup, download and hand-over to the NVIDIA w
 Windows. The confirmation is the operator's — the run was reported as working, no log was kept — so
 what is proven is the recipe end to end, not any single step in isolation.
 
-It took two fixes to get there, and both are worth knowing because they can recur elsewhere:
+It took two fixes to get there, and a third for the closing line of its output. All three are worth
+knowing because they can recur elsewhere:
 
 - **The first run failed with a generic message**, because the recipe read PowerShell's standard
   output and nothing else — the error PowerShell wrote to standard error reached nobody, so the recipe
@@ -25,6 +26,13 @@ It took two fixes to get there, and both are worth knowing because they can recu
   `"$Psid:"` inside an expandable string is a drive-qualified variable reference, not the variable
   followed by a colon, so `ps\nvidia-driver-lookup.ps1` never compiled and not one of its lines ran.
   Fixed with `${Psid}`. Any `$var:` inside a double-quoted PowerShell string has the same defect.
+- **The closing line came out as raw escapes** on the working run — `←[36mRECIPE    : Driver version
+  now reported by Windows: ←[0m` — although the ESC byte was there and every other line was coloured.
+  The line is the first thing printed after the NVIDIA wizard, and a graphical installer is free to
+  leave the console's virtual-terminal mode off when it returns. The next `powershell` call turns it
+  back on, which is why the `DONE` lines after it were fine again. Fixed by colouring the two
+  post-installer lines with `Write-Host -ForegroundColor`, which paints through the console API and
+  does not depend on that mode (see [Colours](Writing-a-recipe#colours)).
 
 ## What it does
 
@@ -37,8 +45,9 @@ It took two fixes to get there, and both are worth knowing because they can recu
 4. Downloads the package to `C:\Admin\Drivers\Nvidia\<version>-<variant>.exe` — the file name NVIDIA
    serves, not a fixed one — unless that file is already there.
 5. Runs it with no switch, so the NVIDIA wizard drives the installation.
-6. Prints the driver version Windows reports afterwards. That is information for whoever is at the
-   screen, not a verdict: a driver change may need a restart before Windows reports it.
+6. Prints the driver version Windows reports afterwards, through PowerShell rather than escape
+   sequences. That is information for whoever is at the screen, not a verdict: a driver change may
+   need a restart before Windows reports it.
 
 The optional second argument is the GPU model, and it exists for the machine whose adapter Windows
 cannot name yet — which is exactly the machine that has no driver. It is accepted only when it looks

@@ -68,8 +68,24 @@ tools that rewrite a file often drop that byte, and the diff looks identical: th
 `[36mRECIPE ...` printed as text. Check a new or edited recipe by counting ESC bytes rather than by
 eye, for example with `findstr` on a machine or `grep -c $'\x1b'` elsewhere.
 
+The two ways colour can fail look different on screen, and the difference names the cause: `[36mRECIPE`
+means the ESC byte is missing from the file, `←[36mRECIPE` means it is there and the console is not
+interpreting it — see the note on attended installers below.
+
 Convention of the label column: `RECIPE`, `WINGET`, `MS ODT`, `WARNING`, `ERROR`, padded to 10
 characters before the colon.
+
+**Do not print escapes after an attended installer.** A graphical installer is free to leave the
+console's virtual-terminal mode off when it returns, and the NVIDIA one does: escape sequences written
+after it reach the screen as text even though the ESC byte is present, until some later child process
+turns the mode back on. Colour those lines through PowerShell instead, which paints with the console
+API and is right either way:
+
+```
+powershell -noprofile -command "Write-Host 'RECIPE    : ...' -ForegroundColor Cyan"
+```
+
+Cyan for `RECIPE`, Yellow for `WARNING`, Red for `ERROR`. Observed on a field run, 2026-08-20.
 
 ## Testing
 
