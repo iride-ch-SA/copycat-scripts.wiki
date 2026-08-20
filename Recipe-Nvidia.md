@@ -10,7 +10,12 @@ included — for the GPU physically present in this machine, and starts the inst
 downloads, it does not install**: the wizard is driven by the operator, the same attended arrangement
 as [HPSA9](Recipe-HPSA9). Nothing is passed to the installer, so it opens NVIDIA's own interface.
 
-**Not field-tested yet.**
+**First field run failed, 2026-08-20**, on a laptop with an NVIDIA RTX PRO 2000 Blackwell: the recipe
+reported that the lookup returned no package. The cause could not be established, because the recipe
+read PowerShell's standard output and nothing else, so the error PowerShell wrote to standard error
+reached nobody. Fixed by making every failure visible instead of guessed — see
+[When it fails](#when-it-fails). The lookup service itself was verified answering correctly for that
+GPU on the same day, so neither the network nor the service was at fault. **Still not field-tested.**
 
 ## What it does
 
@@ -18,7 +23,8 @@ as [HPSA9](Recipe-HPSA9). Nothing is passed to the installer, so it opens NVIDIA
 2. Runs `ps\nvidia-driver-lookup.ps1`, which detects the GPU, works out its NVIDIA product series and
    asks NVIDIA for the current package. It prints `KEY=VALUE` lines the recipe reads back.
 3. Stops with exit `2` and downloads nothing if the GPU cannot be detected, its series is unknown, or
-   the lookup service returns no package. The message names the GPU it saw.
+   the lookup service returns no package. The message names the GPU it saw, and the whole lookup output
+   is printed and kept in `C:\Admin\Drivers\Nvidia\lookup.log`.
 4. Downloads the package to `C:\Admin\Drivers\Nvidia\<version>-<variant>.exe` — the file name NVIDIA
    serves, not a fixed one — unless that file is already there.
 5. Runs it with no switch, so the NVIDIA wizard drives the installation.
@@ -72,6 +78,22 @@ The model lookup was checked to match Windows' adapter name against NVIDIA's pro
 wording difference: `NVIDIA RTX PRO 2000 Blackwell Generation Laptop GPU` as Windows names it resolves
 to `NVIDIA RTX PRO 2000 Blackwell Laptop GPU`, `pfid` 1087.
 
+## When it fails
+
+The lookup runs into `C:\Admin\Drivers\Nvidia\lookup.log`, standard error folded in, and the recipe
+parses the file rather than the pipe. Three consequences worth knowing:
+
+- **The log is the evidence.** A failure prints it on screen and leaves it on disk. It carries the
+  detected GPU, the chassis form, the series and model ids, the exact lookup URL queried and, when
+  something went wrong, the PowerShell error with its line number.
+- **A failure always names itself.** The script traps any unforeseen terminating error and reports it as
+  an `ERROR=` line, so it cannot die silently the way it did on the first field run.
+- **The lookup can be run on its own** to see what it resolves, without downloading anything:
+
+```
+powershell -noprofile -executionpolicy bypass -command C:\Admin\Scripts\ps\nvidia-driver-lookup.ps1
+```
+
 ## Known limits
 
 - **`Quadro` boards older than Quadro RTX** (series 73 and 74) get no answer from the service without a
@@ -82,7 +104,7 @@ to `NVIDIA RTX PRO 2000 Blackwell Laptop GPU`, `pfid` 1087.
   plausible. Adding a series means one line in `ps\nvidia-driver-lookup.ps1`.
 - **The lookup needs the network.** There is no offline path and no cached answer: the recipe reports
   the failure and installs nothing.
-- **Not field-tested**, and the packages are large — 750 MB for the professional driver, 980 MB for
+- **Not field-tested**, and the first attempt failed, and the packages are large — 750 MB for the professional driver, 980 MB for
   GeForce.
 
 ## Updating and removing
