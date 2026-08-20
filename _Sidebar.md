@@ -27,6 +27,7 @@
 * [HID](Recipe-HID)
 * [HPSA9](Recipe-HPSA9)
 * [Microsoft.Office](Recipe-Microsoft.Office)
+* [Nvidia](Recipe-Nvidia)
 * [TeamViewerQS](Recipe-TeamViewerQS)
 * [User](Recipe-User)
 

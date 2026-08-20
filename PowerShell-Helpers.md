@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The four scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
+The five scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -52,3 +52,19 @@ shown on screen would be written to the transcript file; it reports the policy k
 folder. A transcript started by hand with `Start-Transcript` cannot be detected.
 
 In every case the account is left enabled and without an expiry date.
+
+## nvidia-driver-lookup.ps1
+
+```
+nvidia-driver-lookup.ps1 [-Name "<GPU model>"] [-Psid <series id>]
+```
+
+Detects the NVIDIA GPU physically present, maps it to its NVIDIA product series, asks NVIDIA's driver
+lookup service for the current full package and prints the answer as `KEY=VALUE` lines: `GPU`, `FORM`,
+`SERIES`, `PSID`, `PFID`, `OSID`, `VERSION`, `RELEASED`, `SIZE`, `FILE`, `URL` — or a single `ERROR`
+line and exit `1`. Used by [`cats install nvidia`](Recipe-Nvidia), which is where the reasoning behind
+the series table is written down.
+
+Detection reads `Win32_VideoController` first and falls back to the `PCI\VEN_10DE` device in
+`Win32_PnPEntity`, because Windows names an adapter only when a driver already claims it — and this
+script runs on machines that have none. `-Name` overrides the detected name, `-Psid` forces the series.
