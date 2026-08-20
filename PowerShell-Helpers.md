@@ -68,3 +68,19 @@ the series table is written down.
 Detection reads `Win32_VideoController` first and falls back to the `PCI\VEN_10DE` device in
 `Win32_PnPEntity`, because Windows names an adapter only when a driver already claims it — and this
 script runs on machines that have none. `-Name` overrides the detected name, `-Psid` forces the series.
+
+## nvidia-app-lookup.ps1
+
+```
+nvidia-app-lookup.ps1
+```
+
+Resolves the current **NVIDIA App** installer and prints `APPVERSION`, `APPFILE` and `APPURL` as
+`KEY=VALUE` lines — or a single `ERROR` line and exit `1`. No parameters. Used by
+[`cats install nvidia`](Recipe-Nvidia), because the display driver full package does not carry the App.
+
+There is no service to ask here, unlike the driver: the version is read out of the markup of
+<https://www.nvidia.com/en-us/software/nvidia-app/>, which carries the URL of the current build, and the
+highest version found on the page wins. **Nothing is hardcoded and nothing is assembled** — if the page
+stops matching, the script fails with a message naming the page instead of falling back to a frozen
+version that would install a stale App silently.

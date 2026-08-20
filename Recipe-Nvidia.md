@@ -5,18 +5,25 @@ cats install nvidia
 cats install nvidia "NVIDIA RTX PRO 2000 Blackwell"
 ```
 
-Downloads the current **full package** NVIDIA display driver — NVIDIA App and NVIDIA Control Panel
-included — for the GPU physically present in this machine, and starts the installer. **The recipe
-downloads, it does not install**: the wizard is driven by the operator, the same attended arrangement
-as [HPSA9](Recipe-HPSA9). Nothing is passed to the installer, so it opens NVIDIA's own interface.
+Downloads the current **full package** NVIDIA display driver for the GPU physically present in this
+machine, starts the installer, and then installs **NVIDIA App**, which that package does not carry.
+
+**The driver is attended**: the wizard is driven by the operator, the same arrangement as
+[HPSA9](Recipe-HPSA9), and nothing is passed to the installer so it opens NVIDIA's own interface.
+**The App is silent**, because its setup has nothing to choose.
 
 **Field-tested and working, 2026-08-20**, on a laptop with an NVIDIA RTX PRO 2000 Blackwell
 Generation Laptop GPU: detection, lookup, download and hand-over to the NVIDIA wizard all pass on
-Windows. The confirmation is the operator's — the run was reported as working, no log was kept — so
-what is proven is the recipe end to end, not any single step in isolation.
+Windows, and the operator reported the full output of the working run. What is proven is the recipe
+end to end, not any single step in isolation.
 
-It took two fixes to get there, and a third for the closing line of its output. All three are worth
-knowing because they can recur elsewhere:
+**The NVIDIA App branch is not proven.** On that machine the App was already installed, so the recipe
+reported it and stopped there — which is the branch that ran, not the one that installs. Its lookup
+does answer correctly (`11.0.8.299`, checked against the live product page on 2026-08-20); the
+download and the silent install have never run on a machine that needed them.
+
+It took three fixes to get there, and a fourth correction to what the recipe *promises*. All four are
+worth knowing because they can recur elsewhere:
 
 - **The first run failed with a generic message**, because the recipe read PowerShell's standard
   output and nothing else — the error PowerShell wrote to standard error reached nobody, so the recipe
@@ -33,6 +40,10 @@ knowing because they can recur elsewhere:
   back on, which is why the `DONE` lines after it were fine again. Fixed by colouring the two
   post-installer lines with `Write-Host -ForegroundColor`, which paints through the console API and
   does not depend on that mode (see [Colours](Writing-a-recipe#colours)).
+- **What it promised was wrong.** The recipe told the operator to keep *NVIDIA App and NVIDIA Control
+  Panel* selected in the wizard. The wizard does not offer the App: the package carries the display
+  driver and the Control Panel, and the machine came out of the working run without the App. The line
+  now names the Control Panel only, and the App is installed by the recipe as a step of its own.
 
 ## What it does
 
@@ -48,6 +59,16 @@ knowing because they can recur elsewhere:
 6. Prints the driver version Windows reports afterwards, through PowerShell rather than escape
    sequences. That is information for whoever is at the screen, not a verdict: a driver change may
    need a restart before Windows reports it.
+7. Checks whether NVIDIA App is already installed — an uninstall entry named `NVIDIA App*` in either
+   registry view, or `%ProgramFiles%\NVIDIA Corporation\NVIDIA app\CEF\NVIDIA app.exe` on disk — and
+   stops there if it is, **printing which of the two it found** and, for the registry entry, its
+   version. A bare “already installed” is not evidence, and on 2026-08-20 it was not enough to tell
+   whether the App had really been installed between two runs.
+8. Runs `ps\nvidia-app-lookup.ps1` otherwise, downloads the installer it names into the same
+   `C:\Admin\Drivers\Nvidia` folder and runs it with `-s -noreboot`, so it needs nobody at the screen.
+9. Runs the presence check again and reports on *that*, not on the exit code — HPSA9 precedent. If the
+   App is not there the recipe says so, names what the setup returned, and points at the file on disk
+   for a manual run.
 
 The optional second argument is the GPU model, and it exists for the machine whose adapter Windows
 cannot name yet — which is exactly the machine that has no driver. It is accepted only when it looks
@@ -78,7 +99,28 @@ when it can, from NVIDIA's own product list, so that an older GPU gets the branc
 it rather than the newest one the series has.
 
 **Driver-only and network-installer variants are rejected.** The recipe exists to bring the full
-package; a driver-only file would leave the machine without NVIDIA App and Control Panel.
+package; a driver-only file would leave the machine without the NVIDIA Control Panel.
+
+**NVIDIA App is a second installation, and it has to be.** The full package does not carry it — the
+working run of 2026-08-20 left the machine with the driver and the Control Panel and no App — so the
+recipe fetches it separately. The Microsoft Store does list it, product `XP8CLZL93F5Z4P`, but that
+listing is **not an MSIX**: it has no package family name and its installer type is `WPM`, a pointer to
+the very same Win32 setup NVIDIA publishes. There is therefore nothing to provision the way
+[HPSA9](Recipe-HPSA9) is provisioned.
+
+**“For all users” comes for free.** The App setup is NVI2, the same installer framework as the driver,
+and NVI2 installs per machine — `Program Files`, `HKLM`, services. There is no per-user variant to
+avoid.
+
+**The App version is read, not pinned**, same principle as the driver: every build lives under
+`https://us.download.nvidia.com/nvapp/client/<version>/NVIDIA_app_v<version>.exe` and the official
+product page carries the URL of the current one. If NVIDIA reshapes that page the recipe fails loudly
+rather than falling back to a version frozen in the file, which would install a stale App for as long
+as nobody noticed.
+
+**The App step is silent while the driver step is attended.** The driver wizard is attended because the
+operator chooses what the driver installs; the App wizard has nothing to choose. Dropping `-s
+-noreboot` from `Nvidia.bat` makes it attended too.
 
 ## Verified
 
@@ -106,6 +148,9 @@ parses the file rather than the pipe. Three consequences worth knowing:
   something went wrong, the PowerShell error with its line number.
 - **A failure always names itself.** The script traps any unforeseen terminating error and reports it as
   an `ERROR=` line, so it cannot die silently the way it did on the first field run.
+- **The App lookup keeps its own log**, `C:\Admin\Drivers\Nvidia\nvapp-lookup.log`, read back the same
+  way. A failure there is reported as a failure of the App only: by then the driver is installed, and
+  the message says so.
 - **The lookup can be run on its own** to see what it resolves, without downloading anything:
 
 ```
@@ -124,6 +169,12 @@ powershell -noprofile -executionpolicy bypass -command C:\Admin\Scripts\ps\nvidi
   the failure and installs nothing.
 - **The packages are large** — 750 MB for the professional driver, 980 MB for GeForce — so the
   download is minutes, not seconds, on a normal line.
+- **NVI2 refuses to install while a restart is pending**, and the driver above may well have left one.
+  The App step then fails on its own presence check; the message says to restart and run the recipe
+  again, which skips the driver download because the file is already on disk.
+- **The App lookup depends on the shape of a web page**, not on a service with a contract. It is the
+  weakest link in the recipe and it will break the day NVIDIA rewrites that page; it fails with a
+  message that names the page.
 
 ## Updating and removing
 
@@ -131,5 +182,8 @@ Running the recipe again downloads the current package if the version changed an
 also how a driver is updated. It never removes an older file from `C:\Admin\Drivers\Nvidia`, so the
 folder accumulates versions and can be pruned by hand.
 
+**NVIDIA App is skipped once it is present**, whatever its version: the recipe never updates it,
+because the App updates itself. To force a reinstall, uninstall it first.
+
 The driver itself is removed from Windows, not by this recipe — Apps & features, or NVIDIA's own
-uninstaller.
+uninstaller. The same goes for the App.
