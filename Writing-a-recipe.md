@@ -38,6 +38,29 @@ already-installed case, the ambiguous-name case and the agreement switches. For 
 `--location <folder>` places the file at `<folder>\<command-alias>.exe` — the alias from the manifest,
 **not** the name of the downloaded file.
 
+## Calling a PowerShell helper
+
+A recipe that reads a helper's output through `for /f` gets **standard output only**: PowerShell writes
+its own errors to standard error, and `for /f` throws them away. The recipe then sees an empty result
+and can only report a generic failure — which is how a parse error in `nvidia-driver-lookup.ps1` was
+first read as a network problem. Redirect into a log with `2>&1`, parse the log, and print it when
+something fails:
+
+```
+powershell -noprofile -executionpolicy bypass -command "...\helper.ps1" > "%LOG%" 2>&1
+for /f "usebackq tokens=1,* delims==" %%a in ("%LOG%") do ...
+```
+
+Prefer `-command` over `-file`: it is what the other recipes use, and it keeps quoting consistent.
+
+Two PowerShell traps worth naming, because both cost a field run:
+
+- **`"$var:"` inside a double-quoted string does not mean the variable followed by a colon.** PowerShell
+  reads it as a drive-qualified reference and the file does not compile — nothing in it runs, not even
+  the lines above. Write `"${var}:"`.
+- **A helper should trap its own terminating errors** and report them as an `ERROR=` line, so a failure
+  names itself instead of arriving as silence.
+
 ## Colours
 
 Progress lines use raw ANSI escapes with a **literal ESC byte** (`0x1B`) before `[36m`. Editors and

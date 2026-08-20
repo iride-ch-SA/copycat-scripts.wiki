@@ -19,3 +19,4 @@
 | The desktop shortcut `Supporto IT` opens the "How do you want to open this file?" dialog | It is a symbolic link without an extension — a known weakness of [G360.Support](Recipe-G360.Support) |
 | `cats update Scripts` does nothing | `git` missing or not on the PATH; check `git --version`. The repository is the only distribution channel |
 | A local change to `C:\Admin\Scripts` was lost | Expected: `cats update Scripts reset` deletes and re-clones the folder. Machine-specific material belongs in `C:\Admin\Others` |
+| `cats install nvidia` says the driver lookup returned no package | Read `C:\Admin\Drivers\Nvidia\lookup.log`, which the recipe also prints: it carries the detected GPU, the queried URL and any PowerShell error with its line number. A `ParserError` there means the helper script itself is broken — `cats update Scripts` and try again — [Nvidia](Recipe-Nvidia) |

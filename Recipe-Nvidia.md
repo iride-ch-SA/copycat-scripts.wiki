@@ -10,20 +10,21 @@ included — for the GPU physically present in this machine, and starts the inst
 downloads, it does not install**: the wizard is driven by the operator, the same attended arrangement
 as [HPSA9](Recipe-HPSA9). Nothing is passed to the installer, so it opens NVIDIA's own interface.
 
-**First field run failed, 2026-08-20**, on a laptop with an NVIDIA RTX PRO 2000 Blackwell: the recipe
-reported that the lookup returned no package, and the cause could not be established, because the
-recipe read PowerShell's standard output and nothing else — the error PowerShell wrote to standard
-error reached nobody. Fixed by making every failure visible instead of guessed (see
-[When it fails](#when-it-fails)), and the second run named the cause: a **parse error** in
-`ps\nvidia-driver-lookup.ps1`. `"$Psid:"` inside an expandable string is a drive-qualified variable
-reference, not the variable followed by a colon, so the file never compiled and not one of its lines
-ran — which is why nothing at all came back. Fixed with `${Psid}`. Neither the network nor the lookup
-service was ever at fault.
+**Field-tested and working, 2026-08-20**, on a laptop with an NVIDIA RTX PRO 2000 Blackwell
+Generation Laptop GPU: detection, lookup, download and hand-over to the NVIDIA wizard all pass on
+Windows. The confirmation is the operator's — the run was reported as working, no log was kept — so
+what is proven is the recipe end to end, not any single step in isolation.
 
-**Still not field-tested end to end**, but no longer unexecuted: all five `ps/` scripts now parse
-clean, and the lookup itself runs correctly off-Windows with the GPU name passed in, returning the
-596.86 quadro-rtx-desktop-notebook package for that laptop. What remains unproven is the part that
-needs Windows — GPU detection through CIM, the download and the installer.
+It took two fixes to get there, and both are worth knowing because they can recur elsewhere:
+
+- **The first run failed with a generic message**, because the recipe read PowerShell's standard
+  output and nothing else — the error PowerShell wrote to standard error reached nobody, so the recipe
+  could only say that the lookup returned no package, never why. Fixed by folding standard error into
+  `lookup.log` and printing it on failure (see [When it fails](#when-it-fails)).
+- **The real cause, once visible, was a parse error**, not the network and not the lookup service:
+  `"$Psid:"` inside an expandable string is a drive-qualified variable reference, not the variable
+  followed by a colon, so `ps\nvidia-driver-lookup.ps1` never compiled and not one of its lines ran.
+  Fixed with `${Psid}`. Any `$var:` inside a double-quoted PowerShell string has the same defect.
 
 ## What it does
 
@@ -72,7 +73,7 @@ package; a driver-only file would leave the machine without NVIDIA App and Contr
 
 ## Verified
 
-Checked against the live service on 2026-08-20:
+Run end to end on Windows on 2026-08-20 (see above). Checked against the live service the same day:
 
 | Series | psid | Answer |
 |---|---|---|
@@ -112,8 +113,8 @@ powershell -noprofile -executionpolicy bypass -command C:\Admin\Scripts\ps\nvidi
   plausible. Adding a series means one line in `ps\nvidia-driver-lookup.ps1`.
 - **The lookup needs the network.** There is no offline path and no cached answer: the recipe reports
   the failure and installs nothing.
-- **Not field-tested**, and the first attempt failed, and the packages are large — 750 MB for the professional driver, 980 MB for
-  GeForce.
+- **The packages are large** — 750 MB for the professional driver, 980 MB for GeForce — so the
+  download is minutes, not seconds, on a normal line.
 
 ## Updating and removing
 
