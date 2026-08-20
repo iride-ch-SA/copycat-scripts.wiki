@@ -11,11 +11,19 @@ downloads, it does not install**: the wizard is driven by the operator, the same
 as [HPSA9](Recipe-HPSA9). Nothing is passed to the installer, so it opens NVIDIA's own interface.
 
 **First field run failed, 2026-08-20**, on a laptop with an NVIDIA RTX PRO 2000 Blackwell: the recipe
-reported that the lookup returned no package. The cause could not be established, because the recipe
-read PowerShell's standard output and nothing else, so the error PowerShell wrote to standard error
-reached nobody. Fixed by making every failure visible instead of guessed — see
-[When it fails](#when-it-fails). The lookup service itself was verified answering correctly for that
-GPU on the same day, so neither the network nor the service was at fault. **Still not field-tested.**
+reported that the lookup returned no package, and the cause could not be established, because the
+recipe read PowerShell's standard output and nothing else — the error PowerShell wrote to standard
+error reached nobody. Fixed by making every failure visible instead of guessed (see
+[When it fails](#when-it-fails)), and the second run named the cause: a **parse error** in
+`ps\nvidia-driver-lookup.ps1`. `"$Psid:"` inside an expandable string is a drive-qualified variable
+reference, not the variable followed by a colon, so the file never compiled and not one of its lines
+ran — which is why nothing at all came back. Fixed with `${Psid}`. Neither the network nor the lookup
+service was ever at fault.
+
+**Still not field-tested end to end**, but no longer unexecuted: all five `ps/` scripts now parse
+clean, and the lookup itself runs correctly off-Windows with the GPU name passed in, returning the
+596.86 quadro-rtx-desktop-notebook package for that laptop. What remains unproven is the part that
+needs Windows — GPU detection through CIM, the download and the installer.
 
 ## What it does
 
