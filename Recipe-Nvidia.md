@@ -12,18 +12,8 @@ machine, starts the installer, and then installs **NVIDIA App**, which that pack
 [HPSA9](Recipe-HPSA9), and nothing is passed to the installer so it opens NVIDIA's own interface.
 **The App is silent**, because its setup has nothing to choose.
 
-**Field-tested and working, 2026-08-20**, on a laptop with an NVIDIA RTX PRO 2000 Blackwell
-Generation Laptop GPU: detection, lookup, download and hand-over to the NVIDIA wizard all pass on
-Windows, and the operator reported the full output of the working run. What is proven is the recipe
-end to end, not any single step in isolation.
-
-**The NVIDIA App branch is not proven.** On that machine the App was already installed, so the recipe
-reported it and stopped there — which is the branch that ran, not the one that installs. Its lookup
-does answer correctly (`11.0.8.299`, checked against the live product page on 2026-08-20); the
-download and the silent install have never run on a machine that needed them.
-
-It took three fixes to get there, and a fourth correction to what the recipe *promises*. All four are
-worth knowing because they can recur elsewhere:
+Four defects were found and fixed while the recipe was being built, and all four are worth knowing
+because they can recur elsewhere:
 
 - **The first run failed with a generic message**, because the recipe read PowerShell's standard
   output and nothing else — the error PowerShell wrote to standard error reached nobody, so the recipe
@@ -42,8 +32,8 @@ worth knowing because they can recur elsewhere:
   does not depend on that mode (see [Colours](Writing-a-recipe#colours)).
 - **What it promised was wrong.** The recipe told the operator to keep *NVIDIA App and NVIDIA Control
   Panel* selected in the wizard. The wizard does not offer the App: the package carries the display
-  driver and the Control Panel, and the machine came out of the working run without the App. The line
-  now names the Control Panel only, and the App is installed by the recipe as a step of its own.
+  driver and the Control Panel, and nothing else. The line now names the Control Panel only, and the
+  App is installed by the recipe as a step of its own.
 
 ## What it does
 
@@ -62,8 +52,8 @@ worth knowing because they can recur elsewhere:
 7. Checks whether NVIDIA App is already installed — an uninstall entry named `NVIDIA App*` in either
    registry view, or `%ProgramFiles%\NVIDIA Corporation\NVIDIA app\CEF\NVIDIA app.exe` on disk — and
    stops there if it is, **printing which of the two it found** and, for the registry entry, its
-   version. A bare “already installed” is not evidence, and on 2026-08-20 it was not enough to tell
-   whether the App had really been installed between two runs.
+   version. A bare “already installed” is not evidence: it does not say what was found, and a check
+   that cannot be read cannot be trusted.
 8. Runs `ps\nvidia-app-lookup.ps1` otherwise, downloads the installer it names into the same
    `C:\Admin\Drivers\Nvidia` folder and runs it with `-s -noreboot`, so it needs nobody at the screen.
 9. Runs the presence check again and reports on *that*, not on the exit code — HPSA9 precedent. If the
@@ -101,10 +91,9 @@ it rather than the newest one the series has.
 **Driver-only and network-installer variants are rejected.** The recipe exists to bring the full
 package; a driver-only file would leave the machine without the NVIDIA Control Panel.
 
-**NVIDIA App is a second installation, and it has to be.** The full package does not carry it — the
-working run of 2026-08-20 left the machine with the driver and the Control Panel and no App — so the
-recipe fetches it separately. The Microsoft Store does list it, product `XP8CLZL93F5Z4P`, but that
-listing is **not an MSIX**: it has no package family name and its installer type is `WPM`, a pointer to
+**NVIDIA App is a second installation, and it has to be.** The full package carries the driver and the
+Control Panel and no App, so the recipe fetches it separately. The Microsoft Store does list it,
+product `XP8CLZL93F5Z4P`, but that listing is **not an MSIX**: it has no package family name and its installer type is `WPM`, a pointer to
 the very same Win32 setup NVIDIA publishes. There is therefore nothing to provision the way
 [HPSA9](Recipe-HPSA9) is provisioned.
 
@@ -122,9 +111,9 @@ as nobody noticed.
 operator chooses what the driver installs; the App wizard has nothing to choose. Dropping `-s
 -noreboot` from `Nvidia.bat` makes it attended too.
 
-## Verified
+## What the lookup answers
 
-Run end to end on Windows on 2026-08-20 (see above). Checked against the live service the same day:
+Against the live service:
 
 | Series | psid | Answer |
 |---|---|---|
@@ -147,7 +136,7 @@ parses the file rather than the pipe. Three consequences worth knowing:
   detected GPU, the chassis form, the series and model ids, the exact lookup URL queried and, when
   something went wrong, the PowerShell error with its line number.
 - **A failure always names itself.** The script traps any unforeseen terminating error and reports it as
-  an `ERROR=` line, so it cannot die silently the way it did on the first field run.
+  an `ERROR=` line, so it cannot die silently.
 - **The App lookup keeps its own log**, `C:\Admin\Drivers\Nvidia\nvapp-lookup.log`, read back the same
   way. A failure there is reported as a failure of the App only: by then the driver is installed, and
   the message says so.

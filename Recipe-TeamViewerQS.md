@@ -4,8 +4,7 @@
 cats install TeamViewerQS
 ```
 
-Makes TeamViewer QuickSupport available to **every** user of the machine. Field-tested on a deployed
-machine on 2026-08-12.
+Makes TeamViewer QuickSupport available to **every** user of the machine.
 
 ## What it does
 

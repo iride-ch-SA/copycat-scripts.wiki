@@ -53,7 +53,7 @@ for /f "usebackq tokens=1,* delims==" %%a in ("%LOG%") do ...
 
 Prefer `-command` over `-file`: it is what the other recipes use, and it keeps quoting consistent.
 
-Two PowerShell traps worth naming, because both cost a field run:
+Two PowerShell traps worth naming:
 
 - **`"$var:"` inside a double-quoted string does not mean the variable followed by a colon.** PowerShell
   reads it as a drive-qualified reference and the file does not compile — nothing in it runs, not even
@@ -85,14 +85,17 @@ API and is right either way:
 powershell -noprofile -command "Write-Host 'RECIPE    : ...' -ForegroundColor Cyan"
 ```
 
-Cyan for `RECIPE`, Yellow for `WARNING`, Red for `ERROR`. Observed on a field run, 2026-08-20.
+Cyan for `RECIPE`, Yellow for `WARNING`, Red for `ERROR`.
 
-## Testing
+## Checking a change
 
 There is no CI and no test suite, and the scripts cannot be executed anywhere but on Windows. A change
-is therefore verified by reading, by comparing against constructs already in production in this
-repository, and then **on a real machine**. Until that has happened, a recipe is *untested*, not
-*probably fine*.
+is therefore checked by reading, by comparing against constructs already in production in this
+repository, and then **on a real machine**.
 
 And remember what publishing means here: **a commit on `main` is a release**, reaching every Wild Cat
 at its next `cats update Scripts`.
+
+**Do not record verification status in the wiki or in the README.** These pages say what the scripts
+do and why; whether a given path has been run on a machine is not part of that, and such a note goes
+stale without anybody noticing.

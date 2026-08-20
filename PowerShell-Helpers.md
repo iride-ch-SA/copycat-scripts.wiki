@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The five scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
+The six scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 

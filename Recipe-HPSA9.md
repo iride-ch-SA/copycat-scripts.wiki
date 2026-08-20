@@ -26,9 +26,8 @@ immediately.
 
 Until 2026-08-13 the recipe extracted the SoftPaq with `/s /e /f` and ran the extracted `Setup.exe`.
 On a deployed machine that setup refused the machine with *"this version of HP Support Assistant seems
-to be incompatible with the operating system in use"* — reproduced in the field. The SoftPaq does not
-tolerate being split into extraction plus execution, and the file must keep its original name. One
-step, original name; this is also what HP documents ("double-click and follow the on-screen
+to be incompatible with the operating system in use"*. The SoftPaq does not tolerate being split into
+extraction plus execution, and the file must keep its original name. One step, original name; this is also what HP documents ("double-click and follow the on-screen
 instructions").
 
 ## Keeping the version current
