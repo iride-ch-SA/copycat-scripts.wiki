@@ -94,9 +94,19 @@ an account added while it is signed in keeps the old token and still sees nothin
 set-registry.bat wireguard-nonadmin-users disable
 ```
 
-removes the machine-wide value. Group membership is removed per account with
-`Remove-LocalGroupMember`, and it is worth removing: the group grants a few network configuration
-rights beyond WireGuard.
+removes the machine-wide value. Group membership is removed per account, and it is worth removing:
+the group grants a few network configuration rights beyond WireGuard.
+
+```powershell
+Remove-LocalGroupMember -SID S-1-5-32-556 -Member mario
+```
+
+**The group is named by SID here too**, for the same reason the recipe does it: on a localised Windows
+`-Group 'Network Configuration Operators'` does not resolve. For a cloud account the member has to be a
+SID as well — the `LocalAccounts` module cannot look an `AzureAD\` name up — so take it from what the
+recipe printed when it added the account, or use `net localgroup "<translated group name>" AzureAD\user@tenant /delete`.
+
+Removing the membership takes effect at the next sign-in, like granting it.
 
 ## History
 
