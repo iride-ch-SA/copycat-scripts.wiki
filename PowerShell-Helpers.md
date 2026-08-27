@@ -119,9 +119,25 @@ groups are translated — `Operatori di configurazione di rete` on an Italian ma
 `Add-LocalGroupMember -Group 'Network Configuration Operators'` throws. It is the defect that made the
 script this helper replaces do nothing on the machines it was written for.
 
+**The account is resolved by SID too**, with `NTAccount.Translate`. That is the call behind
+`LookupAccountName`, which is what `net localgroup` and the `WinNT` provider also use, and on an Entra
+joined machine it is the only thing that answers for the `AzureAD` domain: the `LocalAccounts` module
+reads the SAM database, where a cloud account does not exist. Three forms are tried, in order — the name
+as typed, then `AzureAD\` in front of a bare UPN, then the UPN alone when `AzureAD\` was typed and the
+account is really an on-premises one. When none of them resolves, the helper reads `dsregcmd /status`
+and says whether the machine is Entra joined, Entra *registered*, domain joined or in a workgroup,
+because those four states need four different answers.
+
+**Adding has three ways in**, tried until one answers: `Add-LocalGroupMember -Member <SID>`, then
+`IADsGroup::Add` through the `WinNT` provider, then `net localgroup <group> <name> /add`. Whichever
+answered, **the group is read back** and the SID looked for: a way that reports success while adding
+nobody is exactly the failure this helper exists to remove.
+
 `-all` skips administrators, disabled accounts, accounts already in the group, and the builtin accounts
-below RID 1000. Membership is read with `Get-LocalGroupMember` and, when that refuses the whole group
-because one member is an orphaned SID, through the `WinNT` ADSI provider, which always answers.
+below RID 1000. It reads the SAM database, so it never sees cloud accounts: on an Entra joined machine
+it says so and the per-name form is the one to use. Membership is read with `Get-LocalGroupMember` and,
+when that refuses the whole group — one orphaned SID, or one cloud SID it cannot map back to a name —
+through the `WinNT` ADSI provider, which always answers.
 
 ## tdf-fetch.ps1
 

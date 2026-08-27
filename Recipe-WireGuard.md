@@ -45,14 +45,42 @@ Then, according to the second argument:
 
 | Argument | Effect |
 |---|---|
-| a user name | That account is added to the group. A name that carries a `\` or an `@` — `DOMAIN\mario`, an Entra account — is passed through as typed, without being looked up among the local users |
+| a user name | That account is added to the group. A local name, `DOMAIN\mario`, or an Entra account as `AzureAD\mario@tenant.ch` — see below |
 | `users` | Every **enabled**, **non-administrative** local account of the machine is added |
 
 **The scan is deliberately narrow.** It skips the accounts that are already operators, the
 administrators, the disabled accounts, and the builtin accounts — `Administrator`, `Guest`,
 `DefaultAccount`, `WDAGUtilityAccount`, which are the ones below RID 1000. It is also **local only**:
 domain and Entra accounts are not local users and no scan can enumerate the ones that will sign in
-tomorrow, so on a joined machine the per-name form is the one to use.
+tomorrow, so on a joined machine the per-name form is the one to use. On an Entra joined machine the
+recipe says so at the end of the scan.
+
+## Entra and domain accounts
+
+```bat
+cats prepare WireGuard AzureAD\mario.rossi@tenant.ch
+cats prepare WireGuard mario.rossi@tenant.ch
+cats prepare WireGuard DOMAIN\mario
+```
+
+On an **Entra joined** machine a cloud account is a local principal named `AzureAD\<UPN>`, with a SID
+of the `S-1-12-1-…` family. It is not in the SAM database, so the `LocalAccounts` cmdlets cannot look it
+up by name; the recipe resolves the name to its SID first — through `LookupAccountName`, which is the
+call that does know the `AzureAD` domain — and works with the SID from there. The bare UPN is accepted
+and gets the prefix; the prefixed form is accepted on a hybrid machine too, where the same UPN turns out
+to belong to the on-premises domain.
+
+A name that does not resolve stops the recipe with `2`, and the message names the reason:
+
+| State of the machine | What it means here |
+|---|---|
+| Entra joined | The form is right, the UPN is not — or the tenant is unreachable |
+| Entra **registered** | Cloud accounts are not local principals on this machine and cannot be group members. Registered is not joined |
+| Domain joined, not Entra | The form is `DOMAIN\user` |
+| Workgroup | Only local accounts can be named |
+
+The membership is read back from the group after it is written, whichever way wrote it, so a silent
+failure is reported as a failure.
 
 Administrators are skipped because the limited interface does not apply to them: they already see the
 full manager.
@@ -76,3 +104,7 @@ This recipe replaces `permit-wireguard-to-user.bat`, removed in the same commit.
 group in English, which does not resolve on a localised Windows — on an Italian machine the group is
 `Operatori di configurazione di rete` — so it set the registry value, failed to add anybody, and
 reported success either way.
+
+Entra accounts came next: the first version of the recipe handed a name carrying a `\` or an `@`
+straight to `Add-LocalGroupMember`, which reads the SAM database and does not find a cloud account
+there.
