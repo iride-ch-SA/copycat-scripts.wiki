@@ -54,8 +54,12 @@ cats install 7zip.7zip
 Recipes and shortcuts both go through `cats-install-winget.bat <id> [switch] [switch]`, which:
 
 1. runs `winget search <id>` and counts exact matches;
-   * **more than one match** → error, exit `2`. Use a fully qualified package id;
-   * **no match** → error, exit `2`;
+   * **more than one match** → error, exit `2`. The helper then runs `winget search <id>` again and
+     prints the table, so the ambiguity is resolved from the same console: call `cats install` again
+     with one exact id from the **Id** column;
+   * **no match** → error, exit `2`, and the same table is printed. An empty one means the name is
+     wrong or the source is unreachable; a table with rows in it means the name matched only as part
+     of a longer one;
 2. runs `winget list --id <id>` to see whether the package is already on the machine;
    * **absent** → `winget install`, exit `0`;
    * **present** → `winget upgrade`, exit `1`.
@@ -65,7 +69,18 @@ stops on a licence prompt. Extra switches given to the helper — `--silent`, `-
 forwarded to winget.
 
 Because the search is a text match on the package name, a short id can be ambiguous: prefer the full id
-(`Google.Chrome`, not `Chrome`) when calling winget directly.
+(`Google.Chrome`, not `Chrome`) when calling winget directly. When it is ambiguous anyway, the helper
+shows the candidates rather than only refusing:
+
+```
+C:\Windows\System32>cats install zoom
+WARNING   : Package zoom not found as copycat recipe, trying to pass directly to winget
+ERROR     : Winget has more than one package for zoom.
+WINGET    : This is what winget knows about zoom
+Name              Id                   Version   Source
+(the winget search table, as winget prints it)
+WINGET    : Call cats install again with one exact Id from the Id column
+```
 
 ## Recipes that do not use winget
 

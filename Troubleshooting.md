@@ -7,8 +7,8 @@
 | The console shows `[36mRECIPE` instead of colours | The file lost its literal ESC bytes — a file editing accident, see [Writing a recipe](Writing-a-recipe). Cosmetic, but it means the file was rewritten by a tool that dropped `0x1B` |
 | The console shows `←[36mRECIPE`, arrow included, on a line printed after an installer | The ESC byte is there, the console is not interpreting it: a graphical installer left the virtual-terminal mode off when it returned. Cosmetic, and it rights itself at the next child process. Recipes should colour post-installer lines with `Write-Host`, see [Writing a recipe](Writing-a-recipe#colours) |
 | winget stops on a question about the source terms | `cats-winget-accept.bat` did not run for this user, or `winget` is unavailable for it. Run any `cats` command from that user's session, or `winget list --accept-source-agreements` by hand |
-| `Winget has more than one package for X` | The search matched several packages. Call `cats install <full.package.id>` |
-| `Package X cannot be found in winget` | Wrong id, or the source is not reachable. Check with `winget search X` |
+| `Winget has more than one package for X` | The search matched several packages. The error is followed by the `winget search X` table: call `cats install <id>` again with one exact id from the **Id** column |
+| `Package X cannot be found in winget` | No package name matches `X` exactly. The error is followed by the `winget search X` table, so a near miss is visible on the spot; an empty table means the name is wrong or the source is unreachable |
 | `cats update Windows` fails on `Import-Module PSWindowsUpdate` | The module is missing. `cats prepare win-updates`, once per machine |
 | Office installation seems to hang for half an hour | It does not: `Display Level="None"` suppresses every interface. Let it finish |
 | `cats update Microsoft.Office` exits 2 | `OfficeC2RClient.exe` is missing: the installation is not Click-to-Run and cannot be updated this way |
