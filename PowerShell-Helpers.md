@@ -102,6 +102,27 @@ go to the URL: it goes through `tdf-fetch.ps1` below. `URL` is still emitted, an
 appear in TDF's download page, because that is what proves the version and the architecture are
 published, and it is the address to give a human when a download fails.
 
+## wireguard-operators.ps1
+
+```
+wireguard-operators.ps1 -username <name>
+wireguard-operators.ps1 -all
+```
+
+Adds local accounts to the builtin **Network Configuration Operators** group, which is the group
+WireGuard's `LimitedOperatorUI` grants the start/stop rights to. Called by
+[Recipe-WireGuard](Recipe-WireGuard); exits `0` when something changed, `1` when there was nothing to
+do, `2` on error.
+
+**The group is resolved by SID, `S-1-5-32-556`, never by name.** On a localised Windows the builtin
+groups are translated — `Operatori di configurazione di rete` on an Italian machine — and
+`Add-LocalGroupMember -Group 'Network Configuration Operators'` throws. It is the defect that made the
+script this helper replaces do nothing on the machines it was written for.
+
+`-all` skips administrators, disabled accounts, accounts already in the group, and the builtin accounts
+below RID 1000. Membership is read with `Get-LocalGroupMember` and, when that refuses the whole group
+because one member is an orphaned SID, through the `WinNT` ADSI provider, which always answers.
+
 ## tdf-fetch.ps1
 
 ```

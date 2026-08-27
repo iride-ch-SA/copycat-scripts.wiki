@@ -15,6 +15,7 @@ software — that is [`cats install`](cats-install).
 | [Cats.Scripts](Recipe-Cats.Scripts) | Updates the scripts, then adds `C:\Admin\Scripts` to the **system** PATH |
 | [Cats.Utils](Recipe-Cats.Utils) | Disk Cleanup profile, widgets disabled, power saving reset. **Interactive** |
 | [User](Recipe-User) | `cats prepare User <name> show\|hide` — shows or hides a local user on the sign-in screen |
+| [WireGuard](Recipe-WireGuard) | `cats prepare WireGuard <name>\|users` — lets non-administrators start and stop the tunnels |
 
 ## Shortcuts
 
@@ -46,6 +47,8 @@ cats prepare AdminFolders
 cats prepare Scripts
 cats prepare Utils
 cats prepare User mario hide
+cats prepare WireGuard mario
+cats prepare WireGuard users
 cats prepare win-updates
 cats prepare deploy-azure
 ```

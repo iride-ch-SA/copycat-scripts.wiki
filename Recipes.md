@@ -22,12 +22,13 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – |
 | [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – |
 | [User](Recipe-User) | – | – | yes | yes | yes |
+| [WireGuard](Recipe-WireGuard) | yes | – | yes | – | – |
 
 Where a package comes from:
 
 | Source | Recipes |
 |---|---|
-| winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only) |
+| winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only), WireGuard |
 | Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, TeamViewerQS (winget as fallback) |
 | CopyCats storage bucket | Acronis.Agent, G360.Support |
 | No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, HID, User |

@@ -23,6 +23,7 @@ recipe, `Cats.`-prefixed recipe, shortcut, and finally winget.
 | [Microsoft.Office](Recipe-Microsoft.Office) | Microsoft 365 Apps through the Office Deployment Tool |
 | [Nvidia](Recipe-Nvidia) | The current NVIDIA display driver for the GPU present, and NVIDIA App |
 | [TeamViewerQS](Recipe-TeamViewerQS) | TeamViewer QuickSupport for every user of the machine |
+| [WireGuard](Recipe-WireGuard) | WireGuard from winget. `cats prepare WireGuard` is what opens it to non-administrators |
 
 ## Shortcuts
 
@@ -36,7 +37,6 @@ Plain winget aliases:
 | `intelDASA` | `Intel.IntelDriverAndSupportAssistant` |
 | `gDrive` | `Google.GoogleDrive` |
 | `qGIS` | `OSGeo.QGIS_LTR` |
-| `WireGuard` | `WireGuard.WireGuard` |
 | `WindowsApp` | `Microsoft.WindowsApp` (Windows App / Remote Desktop) |
 
 Aliases of recipes: `GWSMO` → `Google.GWSMO`, `Acrobat` → `Adobe.Acrobat.Reader`.

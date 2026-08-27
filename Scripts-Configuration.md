@@ -42,7 +42,7 @@ set-registry.bat <scope> <verb> [argument]
 | `news-and-interests` | `enable`, `disable` | `HKLM\SOFTWARE\Policies\Microsoft\Dsh\AllowNewsAndInterests` — the widgets / news area on the taskbar, for all users |
 | `aad-users` | `show`, `hide` | `EnumerateLocalUsers` under `HKLM\Software\Policies\Microsoft\Windows\System`; always clears `DontEnumerateConnectedUsers` and sets `dontdisplaylastusername` to 0 |
 | `local-user` | `show`, `hide` + **username** | Adds or removes the user under `Winlogon\SpecialAccounts\UserList` |
-| `wireguard-nonadmin-users` | `enable`, `disable` | `HKLM\SOFTWARE\WireGuard\LimitedOperatorUI` |
+| `wireguard-nonadmin-users` | `enable`, `disable` | `HKLM\SOFTWARE\WireGuard\LimitedOperatorUI` — half of what a non-administrator needs, the other half is the group membership: use [`cats prepare WireGuard`](Recipe-WireGuard) |
 
 `hide` for a user means "not listed on the sign-in screen": the account stays usable by typing its name.
 The same effect is reachable through [`cats prepare User <name> hide`](Recipe-User).
@@ -77,12 +77,3 @@ goes through `ps\add-system-path.ps1`.
 
 Sets the AC timeouts for monitor, standby and hibernate to 0 and turns hibernation off — an always-on
 machine. Called by [`cats prepare Utils`](Recipe-Cats.Utils). Battery settings are untouched.
-
-## permit-wireguard-to-user.bat
-
-```
-permit-wireguard-to-user.bat <username>
-```
-
-Lets a non-administrator use WireGuard: sets `LimitedOperatorUI` through `set-registry.bat` and adds the
-user to the local **Network Configuration Operators** group. The user must sign out and back in.

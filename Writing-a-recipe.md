@@ -53,6 +53,22 @@ for /f "usebackq tokens=1,* delims==" %%a in ("%LOG%") do ...
 
 Prefer `-command` over `-file`: it is what the other recipes use, and it keeps quoting consistent.
 
+**But `-command` does not hand back the helper's exit code.** PowerShell called that way exits `1` for
+any failure, whatever the helper exited with, so a recipe testing `if errorlevel 2` never sees it —
+`if errorlevel 1` works, and that is why the recipes written before this note are unaffected. Where the
+code itself matters, re-raise it on the same line:
+
+```
+powershell -noprofile -executionpolicy bypass -command "& ...\helper.ps1 -all; exit $LASTEXITCODE"
+```
+
+Measured on PowerShell 7.5; `-file` propagates the code correctly and `-command` collapses `2` and `3`
+to `1`.
+
+An argument that comes from the command line is safer in the environment than in that string: `set
+"WG_MEMBER=%~2"` in the batch and `$env:WG_MEMBER` in the PowerShell command means no quote, space or
+`$` in a user name can reach the PowerShell parser.
+
 Two PowerShell traps worth naming:
 
 - **`"$var:"` inside a double-quoted string does not mean the variable followed by a colon.** PowerShell

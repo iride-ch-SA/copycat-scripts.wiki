@@ -31,6 +31,7 @@
 * [Nvidia](Recipe-Nvidia)
 * [TeamViewerQS](Recipe-TeamViewerQS)
 * [User](Recipe-User)
+* [WireGuard](Recipe-WireGuard)
 
 **Scripts outside cats**
 
