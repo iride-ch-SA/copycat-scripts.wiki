@@ -17,6 +17,7 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Google.GWSMO](Recipe-Google.GWSMO) | yes | – | – | – | – |
 | [HID](Recipe-HID) | – | – | – | yes | – |
 | [HPSA9](Recipe-HPSA9) | yes | – | – | – | – |
+| [LibreOffice](Recipe-LibreOffice) | yes | – | – | – | – |
 | [Microsoft.Office](Recipe-Microsoft.Office) | yes | yes | – | – | – |
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – |
 | [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – |
@@ -27,7 +28,7 @@ Where a package comes from:
 | Source | Recipes |
 |---|---|
 | winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only) |
-| Vendor download | Google.GWSMO, HPSA9, Nvidia, TeamViewerQS (winget as fallback) |
+| Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, TeamViewerQS (winget as fallback) |
 | CopyCats storage bucket | Acronis.Agent, G360.Support |
 | No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, HID, User |
 

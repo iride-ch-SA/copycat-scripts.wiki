@@ -26,6 +26,7 @@
 * [Google.GWSMO](Recipe-Google.GWSMO)
 * [HID](Recipe-HID)
 * [HPSA9](Recipe-HPSA9)
+* [LibreOffice](Recipe-LibreOffice)
 * [Microsoft.Office](Recipe-Microsoft.Office)
 * [Nvidia](Recipe-Nvidia)
 * [TeamViewerQS](Recipe-TeamViewerQS)
