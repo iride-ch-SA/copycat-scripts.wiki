@@ -114,9 +114,9 @@ when the file simply does not exist, or `ERROR` and exit `2`. Every source that 
 line, so a failure names what each one answered.
 
 It exists because `download.documentfoundation.org`, the official mirror redirector, is the one TDF
-host that fails on this fleet: it broke the first field run of the LibreOffice recipe on 2026-08-27,
-having refused the authoring workstation the same day, while four direct mirrors answered. The
-redirector is still tried first, then init7, kumi.systems, RWTH Aachen and dotsrc. See
+host that fails on this fleet: it closes the connection on a send, or accepts one and never answers,
+while four direct mirrors serve the same tree normally. The redirector is still tried first, then
+init7, kumi.systems, RWTH Aachen and dotsrc. See
 [Recipe-LibreOffice](Recipe-LibreOffice) for the signature check, the one-byte probe and the `.part`
 file, which are the three things that make walking a mirror list safe rather than merely hopeful.
 

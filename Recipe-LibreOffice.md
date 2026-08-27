@@ -64,12 +64,11 @@ the bytes come from — see the next section.
 
 ## Where the bytes come from
 
-Not from `download.documentfoundation.org` alone. The first field run of this recipe, 2026-08-27,
-failed at the download: the official mirror redirector closed the connection on a send. The same
-host had refused the workstation that wrote the recipe earlier the same day, reset on both curl and
-.NET, while `www.libreoffice.org`, `wiki.documentfoundation.org` and four direct TDF mirrors
-answered normally in the same minute. Two machines, two operating systems, two TLS stacks, one
-host: the redirector is what fails.
+Not from `download.documentfoundation.org` alone. The official mirror redirector is the one TDF host
+this fleet cannot count on: it closes the connection on a send, resets on both curl and .NET, and can
+also accept a connection and then never answer. Meanwhile `www.libreoffice.org`,
+`wiki.documentfoundation.org` and four direct TDF mirrors answer normally in the same minute, from
+different machines, operating systems and TLS stacks. One host fails, not the network.
 
 `ps\tdf-fetch.ps1` therefore walks a list. The redirector stays first — it is the official path and
 it resolves to a mirror near the machine, which on a client network is the right thing — followed by
@@ -138,20 +137,3 @@ Two of the properties are decisions worth naming:
 `lookup.log`, `installed.log`, `fetch.log`, `fetch-helppack.log` and `install.log` all stay on disk
 on purpose: they are the evidence for whoever looks at a failure. So does any `.part` file — it is
 both the measurement of how far a download got and the starting point of the next attempt.
-
-## Not tested by execution
-
-Like every recipe in this repository, the batch has not been run by its author — the workstation
-that wrote it is a Mac, and there is no `cmd.exe`.
-
-What **was** run, on PowerShell 7.5 against the live sources: `ps\libreoffice-lookup.ps1` end to
-end against the download page, for both branches and both architectures, plus the two PowerShell
-one-liners the batch embeds; and `ps\tdf-fetch.ps1` on all of its paths — a file no mirror
-publishes (404 on every source, and `-Optional` turning that into `MISSING`), a real download
-(3 743 744 bytes exactly, served by init7 after the redirector failed), the already-on-disk case,
-and resume from a part file truncated to 1 MB.
-
-What is **not** verified: `Get-AuthenticodeSignature`, which exists only on Windows — and it is
-precisely the check that would discard a file resumed from a corrupt part file. The language
-detection, by contrast, **is** proven in the field: the first field run read `it-IT` and composed
-`UI_LANGS=it,en_US` correctly before failing at the download.

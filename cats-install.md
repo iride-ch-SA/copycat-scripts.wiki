@@ -19,7 +19,9 @@ recipe, `Cats.`-prefixed recipe, shortcut, and finally winget.
 | [G360.Support](Recipe-G360.Support) | The G360 support tool plus its desktop shortcut |
 | [Google.GWSMO](Recipe-Google.GWSMO) | Google Workspace Sync for Microsoft Outlook |
 | [HPSA9](Recipe-HPSA9) | HP Support Assistant 9, attended |
+| [LibreOffice](Recipe-LibreOffice) | The current LibreOffice release, in the language the machine is used in |
 | [Microsoft.Office](Recipe-Microsoft.Office) | Microsoft 365 Apps through the Office Deployment Tool |
+| [Nvidia](Recipe-Nvidia) | The current NVIDIA display driver for the GPU present, and NVIDIA App |
 | [TeamViewerQS](Recipe-TeamViewerQS) | TeamViewer QuickSupport for every user of the machine |
 
 ## Shortcuts
@@ -67,7 +69,9 @@ Because the search is a text match on the package name, a short id can be ambigu
 
 ## Recipes that do not use winget
 
-`Acronis.Agent`, `Google.GWSMO`, `G360.Support` and `HPSA9` download their own installer from the vendor
-or from the CopyCats storage bucket. `TeamViewerQS` downloads from the vendor and falls back to winget
+`Acronis.Agent`, `Google.GWSMO`, `G360.Support`, `HPSA9`, `LibreOffice` and `Nvidia` download their own
+installer from the vendor or from the CopyCats storage bucket. `LibreOffice` and `Nvidia` resolve the
+current version and its address first, through a [PowerShell helper](PowerShell-Helpers), because
+neither vendor publishes an evergreen URL. `TeamViewerQS` downloads from the vendor and falls back to winget
 only if that download produced no executable. `HPSA9` has **no** winget fallback: no manifest for HP
 Support Assistant exists in `microsoft/winget-pkgs`, only unfulfilled package requests.
