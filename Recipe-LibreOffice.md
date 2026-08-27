@@ -58,7 +58,40 @@ the `<select id="version">` of `libreoffice.org/download/download-libreoffice/`,
 options are release candidates and live under `/testing/`, which the recipe never touches.
 
 The MSI URL is then composed **and required to appear in that same page**. If TDF changes the
-layout the recipe fails loudly instead of downloading from a path nobody published.
+layout the recipe fails loudly instead of downloading from a path nobody published. That URL is
+still what the recipe *checks*, and what it names when a download fails, but it is no longer where
+the bytes come from — see the next section.
+
+## Where the bytes come from
+
+Not from `download.documentfoundation.org` alone. The first field run of this recipe, 2026-08-27,
+failed at the download: the official mirror redirector closed the connection on a send. The same
+host had refused the workstation that wrote the recipe earlier the same day, reset on both curl and
+.NET, while `www.libreoffice.org`, `wiki.documentfoundation.org` and four direct TDF mirrors
+answered normally in the same minute. Two machines, two operating systems, two TLS stacks, one
+host: the redirector is what fails.
+
+`ps\tdf-fetch.ps1` therefore walks a list. The redirector stays first — it is the official path and
+it resolves to a mirror near the machine, which on a client network is the right thing — followed by
+init7 (CH), kumi.systems (AT), RWTH Aachen (DE) and dotsrc (DK). Three things it does on the way:
+
+- **verifies the Authenticode signature** of whatever arrives, and that is what makes a third-party
+  mirror acceptable: the packages are signed by *The Document Foundation* (Certum Code Signing 2021,
+  countersigned for time). A `HashMismatch` or an unsigned file is discarded; a chain that will not
+  build — a stale root store, no route to the CRL — is reported and accepted, because a machine
+  merely behind on updates should not be stopped by it. TDF publishes no `.sha256` beside the
+  packages, only a `.asc`, and a Wild Cat has no GnuPG;
+- **probes one byte with a twenty-second cap** before committing to 375 MB. The redirector does not
+  only reset, it can also accept the connection and never answer — measured at 123 s on the first
+  source. `--connect-timeout` does not cover a stall after the connection is up, and `--max-time`
+  cannot be put on the real transfer without capping a legitimate slow download;
+- **writes to a `.part` file and moves it into place only once it verifies**, so the file the recipe
+  tests for is never a partial one, and a part file left by an interrupted run is what the next one
+  resumes. A copy already on disk is verified rather than trusted: handing `msiexec` a truncated MSI
+  produces an error that blames the installer.
+
+`curl.exe` does the transfer when Windows has it, which is every build from 10 1803; older ones fall
+back to `WebClient` with TLS 1.2 forced on, without resume.
 
 ## What it does
 
@@ -68,7 +101,9 @@ layout the recipe fails loudly instead of downloading from a path nobody publish
    stops there**: the package is around 375 MB and `cats install LibreOffice` is also the upgrade
    command, so it has to be cheap to run on a machine that is current. The published version has
    three components and the installed one four — 26.8.0 ships as 26.8.0.3 — hence a prefix match.
-3. Downloads the MSI to `C:\Admin\Installers\LibreOffice` if it is not already there.
+3. Downloads the MSI to `C:\Admin\Installers\LibreOffice` through `ps\tdf-fetch.ps1`, writing
+   `fetch.log` beside it. Whether a usable copy is already there is decided by the fetch script,
+   which verifies it rather than trusting its name.
 4. Installs it with `start /wait msiexec /i … /qn /norestart`, an MSI log in the same folder, and
    `UI_LANGS`, `ALLUSERS=1`, `ISCHECKFORPRODUCTUPDATES=0`, `REGISTER_NO_MSO_TYPES=1`,
    `RebootYesNo=No`.
@@ -76,7 +111,10 @@ layout the recipe fails loudly instead of downloading from a path nobody publish
    it re-reads the registry and fails if LibreOffice is not there, whatever msiexec returned. `3010`
    is a success that asks for a restart, and is reported as a warning.
 6. Installs the offline help pack for that language if one exists. Optional and never fatal:
-   LibreOffice falls back to the online help, and not every language has a help pack.
+   LibreOffice falls back to the online help, and not every language has a help pack. Nothing
+   probes for it beforehand — the lookup used to, with a `HEAD` on the redirector, which answered
+   «absent» for every language on a fleet that host will not talk to. `tdf-fetch.ps1 -Optional`
+   settles it instead, and «no such help pack» means at least two mirrors that answered said 404.
 
 Two of the properties are decisions worth naming:
 
@@ -92,17 +130,28 @@ Two of the properties are decisions worth naming:
 |---|---|
 | `ERROR : the download page no longer carries a 'latest' version option` | TDF changed the download page; `ps\libreoffice-lookup.ps1` has to be updated |
 | `ERROR : the download page does not publish …` | the page names a version it has no Windows package for; check `lookup.log` |
-| `ERROR : the LibreOffice package could not be downloaded` | the mirror redirector was unreachable, or the disk is full — 375 MB |
+| `ERROR : the LibreOffice package could not be downloaded` | **all five sources failed**, which is a real network problem rather than one bad mirror — the recipe prints the whole of `fetch.log`, one line per source; or the disk is full, 375 MB |
+| `WARNING : the … help pack could not be downloaded` | the help pack exists but no mirror served it; `fetch-helppack.log` says what each answered. LibreOffice uses the online help, so the install is fine |
 | `ERROR : LibreOffice is not installed, msiexec returned …` | read `C:\Admin\Installers\LibreOffice\install.log`, the full MSI log |
 | The interface is in the wrong language | the recipe prints the culture Windows reported; if it is not the one you expect, install with `lang <code>` |
 
-`lookup.log`, `installed.log` and `install.log` all stay on disk on purpose: they are the evidence
-for whoever looks at a failure.
+`lookup.log`, `installed.log`, `fetch.log`, `fetch-helppack.log` and `install.log` all stay on disk
+on purpose: they are the evidence for whoever looks at a failure. So does any `.part` file — it is
+both the measurement of how far a download got and the starting point of the next attempt.
 
 ## Not tested by execution
 
-Like every recipe in this repository, it has not been run by its author — the workstation that
-wrote it is a Mac, and there is no `cmd.exe`. What **was** run: `ps\libreoffice-lookup.ps1`
-end to end against the live download page, on PowerShell 7.5, for both branches and both
-architectures, and the two PowerShell one-liners the batch embeds. The batch itself is
-unverified until it runs on a Wild Cat.
+Like every recipe in this repository, the batch has not been run by its author — the workstation
+that wrote it is a Mac, and there is no `cmd.exe`.
+
+What **was** run, on PowerShell 7.5 against the live sources: `ps\libreoffice-lookup.ps1` end to
+end against the download page, for both branches and both architectures, plus the two PowerShell
+one-liners the batch embeds; and `ps\tdf-fetch.ps1` on all of its paths — a file no mirror
+publishes (404 on every source, and `-Optional` turning that into `MISSING`), a real download
+(3 743 744 bytes exactly, served by init7 after the redirector failed), the already-on-disk case,
+and resume from a part file truncated to 1 MB.
+
+What is **not** verified: `Get-AuthenticodeSignature`, which exists only on Windows — and it is
+precisely the check that would discard a file resumed from a corrupt part file. The language
+detection, by contrast, **is** proven in the field: the first field run read `it-IT` and composed
+`UI_LANGS=it,en_US` correctly before failing at the download.

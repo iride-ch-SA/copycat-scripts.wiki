@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The six scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
+The eight scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -84,3 +84,41 @@ There is no service to ask here, unlike the driver: the version is read out of t
 highest version found on the page wins. **Nothing is hardcoded and nothing is assembled** — if the page
 stops matching, the script fails with a message naming the page instead of falling back to a frozen
 version that would install a stale App silently.
+
+## libreoffice-lookup.ps1
+
+```
+libreoffice-lookup.ps1 [-Branch latest|previous] [-Arch x86_64|aarch64] [-Lang <code>]
+```
+
+Resolves the current **LibreOffice** release, its Windows MSI and the UI language this machine should
+be installed in, and prints them as `KEY=VALUE` lines — `VERSION`, `FILE`, `URL`, `RELPATH`, `LANG`,
+`UILANGS`, `HELPFILE`, `OSUICULTURE` — or a single `ERROR` line. Used by
+[`cats install LibreOffice`](Recipe-LibreOffice), where the language mapping and the reason it has to
+be computed at all are explained.
+
+`RELPATH` is the release path on its own — `stable/26.8.0/win/x86_64` — because the download does not
+go to the URL: it goes through `tdf-fetch.ps1` below. `URL` is still emitted, and still required to
+appear in TDF's download page, because that is what proves the version and the architecture are
+published, and it is the address to give a human when a download fails.
+
+## tdf-fetch.ps1
+
+```
+tdf-fetch.ps1 -Path <release path> -File <file name> -Out <full destination> [-Optional]
+```
+
+Downloads one file published by The Document Foundation from whichever mirror answers, verifies its
+Authenticode signature, and prints `SOURCE`, `FETCHED` and `SIGNER` — or `MISSING=1` under `-Optional`
+when the file simply does not exist, or `ERROR` and exit `2`. Every source that refused leaves a `NOTE`
+line, so a failure names what each one answered.
+
+It exists because `download.documentfoundation.org`, the official mirror redirector, is the one TDF
+host that fails on this fleet: it broke the first field run of the LibreOffice recipe on 2026-08-27,
+having refused the authoring workstation the same day, while four direct mirrors answered. The
+redirector is still tried first, then init7, kumi.systems, RWTH Aachen and dotsrc. See
+[Recipe-LibreOffice](Recipe-LibreOffice) for the signature check, the one-byte probe and the `.part`
+file, which are the three things that make walking a mirror list safe rather than merely hopeful.
+
+**Not LibreOffice-specific.** Any recipe that needs a file from the TDF tree can call it with the
+release path and a file name.
