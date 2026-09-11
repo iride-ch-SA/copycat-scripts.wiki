@@ -25,7 +25,7 @@ and added to the local Administrators group.
 ```bat
 cats create User mario              :: creates the user, asks for the password twice
 cats create User mario random       :: generated password, shown once
-cats create User mario ask no-rdp   :: no group membership at all
+cats create User mario ask no-rdp   :: Users only, no remote desktop access
 cats create Admin itadmin           :: administrative account, password typed in
 cats create Admin itadmin ask hide  :: the same, hidden from the sign-in screen
 cats create HID                     :: hardware id to C:\Admin\Others\HID.txt

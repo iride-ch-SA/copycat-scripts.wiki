@@ -12,14 +12,30 @@ cats clean itadmin [ask|random]
 
 ## create
 
-The account is created enabled and with no expiry date. Group membership then follows the options:
+The account is created enabled and with no expiry date, and it is **always** made a member of
+**Users**. Everything else follows the options:
 
 | Options | Result |
 |---|---|
-| *(none)* | The user is added to **Remote Desktop Users** (`ps\set-rdpuser.ps1`) |
-| `no-rdp` | No group at all |
-| `Administrators` | The user is added to the local **Administrators** group |
+| *(none)* | **Users**, and **Remote Desktop Users** |
+| `no-rdp` | **Users** only |
+| `Administrators` | **Users**, and the local **Administrators** group |
 | `Administrators hide` | The same, and hidden from the sign-in screen |
+
+**Users is not optional, and `no-rdp` no longer means "no group at all".** The sign-in screen and
+`netplwiz` enumerate the members of Users and Administrators: an account outside both exists, can be
+used over RDP and by typing its name, but is listed nowhere. `New-LocalUser` — the cmdlet behind `ask`
+and `random` — puts a new account in no group at all, where `net user /add` would have added it to
+Users, so until this was fixed every account created with `ask` or `random` and without
+`Administrators` was a Remote Desktop Users member and nothing else.
+
+An account created before the fix is repaired without being recreated:
+
+```bat
+powershell -noprofile -executionpolicy bypass -command "& C:\Admin\Scripts\ps\set-localgroup-member.ps1 -username mario -sid S-1-5-32-545"
+```
+
+Administrators are not added to Remote Desktop Users: remote access is already theirs.
 
 `cats create Admin <name>` is the shortcut for the `Administrators` form.
 
@@ -71,5 +87,12 @@ available machine-wide through [`set-registry.bat local-user`](Scripts-Configura
 ## Implementation
 
 `ps\set-user-password.ps1` does the work for `ask` and `random`, with `-create` when the account has to
-be created; `ps\set-rdpuser.ps1` handles the Remote Desktop Users membership. Group membership and the
-literal-password path use `net user` and `net localgroup` directly.
+be created; the literal-password path still calls `net user /add` directly. Every group membership goes
+through [`ps\set-localgroup-member.ps1`](PowerShell-Helpers#set-localgroup-memberps1), which names the
+group by SID and reads it back afterwards — a builtin group is translated on a localised Windows, so the
+hardcoded `net localgroup administrators` this recipe used before fails wherever the group is not called
+that.
+
+The username travels to the helper in the `CATS_MEMBER` environment variable, quoted by nobody, and the
+helper is called as `-command "& ...; exit $LASTEXITCODE"` because a script invoked with `-command`
+otherwise hands back `1` for any non-zero code it exited with.

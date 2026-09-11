@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The eight scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
+The nine scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -22,14 +22,32 @@ MAC addresses of the physical adapters and the serial numbers of memory modules 
 argument is mixed in as an extra component, giving a different id for the same machine. Used by
 [`cats create HID`](Recipe-HID).
 
-## set-rdpuser.ps1
+## set-localgroup-member.ps1
 
 ```
-set-rdpuser.ps1 <username>
+set-localgroup-member.ps1 -username <name> -sid <S-1-5-32-x> [-quiet]
 ```
 
-Adds the user to the local **Remote Desktop Users** group. Used by [`cats create User`](Recipe-User)
-when neither `no-rdp` nor `Administrators` was given — administrators already have remote access.
+Adds one account to a builtin local group and **proves the membership by reading the group back**. Used
+by [`cats create User`](Recipe-User) for the three memberships it hands out: `Users` `S-1-5-32-545`,
+`Administrators` `S-1-5-32-544`, `Remote Desktop Users` `S-1-5-32-555`. It exits `0` when the account is
+a member — added now, or already was — and `2` on error: the caller asks for a membership, not for a
+change, so an account already in the group is a success.
+
+**The group is named by SID, never by name.** On a localised Windows the builtin groups are translated —
+`Operatori di configurazione di rete` was measured on an Italian machine, and `Utenti`,
+`Amministratori`, `Utenti desktop remoto` are the same case — so the hardcoded
+`net localgroup administrators <name> /add` the recipe used before is a defect waiting for a
+non-English machine. The account is resolved with `NTAccount.Translate`, the call behind
+`LookupAccountName`, so a local name, a `DOMAIN\user` and an Entra account as `AzureAD\user@tenant`
+are all accepted.
+
+**Two ways in** are tried: `Add-LocalGroupMember` with group and member both by SID, then
+`net localgroup`. The group is then read back with `Get-LocalGroupMember`, falling back to the `WinNT`
+ADSI provider when a single orphaned SID makes the cmdlet refuse the whole group.
+
+It replaces `set-rdpuser.ps1`, which added the user to Remote Desktop Users but exited `0` even when the
+addition had failed, and never read the group back.
 
 ## set-user-password.ps1
 
