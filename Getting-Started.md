@@ -50,8 +50,7 @@ cats install Cats.Base             :: Chrome, Firefox, VLC, Acrobat Reader
 cats install Cats.Utils            :: BgInfo, Acronis Agent
 cats install TeamViewerQS          :: remote assistance for every user
 cats create Admin itadmin          :: local administrative account, password typed in
-cats deploy Userlogin              :: sign-in task: wallpaper and the C:\Admin\Others hooks
-cats prepare Userlogin             :: the empty C:\Admin\Others\userlogin.bat every user runs
+cats deploy Userlogin              :: sign-in task, and the empty C:\Admin\Others\userlogin.bat it calls
 cats update Windows                :: winget upgrades + Windows updates
 ```
 

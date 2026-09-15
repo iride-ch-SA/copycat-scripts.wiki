@@ -39,8 +39,10 @@ The script the scheduled task runs at every sign-in:
 
 Both hooks live in `C:\Admin\Others`, outside version control: that is where machine-specific logic
 belongs, so that `cats update Scripts` never overwrites it. They are created empty by
-[`cats prepare Userlogin`](Recipe-Userlogin), which is also what works out the name the per-user one
-must have — it is the `USERNAME` of that user, not the name typed on the command line.
+[`cats deploy Userlogin`](Recipe-Userlogin) and by `cats prepare Userlogin`, which is also what works
+out the name the per-user one must have — it is the `USERNAME` of that user, not the name typed on the
+command line. Neither verb writes anything into `C:\Admin\Scripts`, which is the clone of the
+repository and the update channel with it.
 
 It is registered as a scheduled task by [`cats deploy Userlogin`](Recipe-Userlogin), which replaces the
 `deploy-userlogin.bat` script this page used to describe. `userlogin.bat` itself is not called by hand.
