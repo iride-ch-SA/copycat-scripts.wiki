@@ -3,7 +3,7 @@
 Local user accounts. The only recipe that implements three verbs.
 
 ```
-cats create User <username> [password|ask|random] [Administrators [hide]] | [no-rdp]
+cats create User <username> [password|ask|random] [Administrators|no-rdp] [hide]
 cats create Admin <username> [password|ask|random] [hide]
 cats prepare User <username> show|hide
 cats clean User <username> [ask|random]
@@ -34,7 +34,15 @@ The account is created enabled and with no expiry date, and it is **always** mad
 | *(none)* | **Users**, and **Remote Desktop Users** |
 | `no-rdp` | **Users** only |
 | `Administrators` | **Users**, and the local **Administrators** group |
-| `Administrators hide` | The same, and hidden from the sign-in screen |
+| `hide` | Any of the above, and hidden from the sign-in screen |
+
+**`hide` is an option of its own and follows any form** — `cats create User mario hide`,
+`cats create User mario no-rdp hide`, `cats create User mario ask hide` and
+`cats create User mario Administrators hide` all hide the account. Until September 2026 it was applied
+inside the `Administrators` branch only: every other form created the account, added it to Users and to
+Remote Desktop Users and **left it on the sign-in screen**, with no error to say so. When hiding fails
+the recipe now exits `2` with a warning — the account exists either way, so the operator has to know it
+is still listed.
 
 **Users is not optional, and `no-rdp` no longer means "no group at all".** The sign-in screen and
 `netplwiz` enumerate the members of Users and Administrators: an account outside both exists, can be
@@ -64,6 +72,8 @@ The password argument is therefore **optional**, and the recipe normalises what 
 password it re-invokes itself with `ask`, and it does the same when the third argument is an option
 keyword (`Administrators`, `no-rdp`, `hide`) that would otherwise slide into the password slot. So
 `cats create User mario`, `cats create Admin mario hide` and `cats create User mario ask` all ask.
+`hide`, wherever it was typed, is moved to the slot the recipe reads it from, so it survives the
+normalisation instead of being dropped with the argument that carried it.
 
 | Keyword | Behaviour |
 |---|---|
