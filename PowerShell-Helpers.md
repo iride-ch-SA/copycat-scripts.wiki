@@ -140,7 +140,14 @@ It is the guard [`cats create User`](Recipe-User) runs before any of its three c
 
 Refused: a name carrying `@` (a UPN, so an Entra account), a name carrying `\` (a domain prefix), a
 name longer than 20 characters, one containing `" / \ [ ] : ; | = , + * ? < >`, one made of dots and
-spaces, one ending with a dot.
+spaces, one ending with a dot, and one that **begins or ends with a space or a tab**.
+
+The name is judged **exactly as it was typed**, never trimmed first. `cats create User "pippo "` used
+to pass the guard — which trimmed the name before looking at it — and then reach `New-LocalUser` with
+the trailing space still there: the string checked and the string used were two different ones. The
+account is created under the name the caller was handed, so that is the name the guard reads.
+[`resolve-logon-name.ps1`](#resolve-logon-nameps1) trims before asking, and it is right to: what it
+hands back is the name measured on the machine, not the one typed.
 
 ## resolve-logon-name.ps1
 

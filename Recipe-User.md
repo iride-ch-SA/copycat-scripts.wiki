@@ -17,7 +17,9 @@ domain, it does not create one in a tenant, and a name that does not suit a loca
 before any of the three creation paths runs — [`ps\test-local-name.ps1`](PowerShell-Helpers#test-local-nameps1)
 is asked first, and [`ps\set-user-password.ps1`](PowerShell-Helpers#set-user-passwordps1) asks the same
 question again where the account is actually made. A name with `@` or `\` in it, longer than 20
-characters, or carrying a character the SAM database forbids, gets an error naming the reason.
+characters, carrying a character the SAM database forbids, or beginning or ending with a space, gets an
+error naming the reason. The name is read exactly as it was typed: `cats create User "pippo "` is
+refused here rather than created with the trailing space.
 
 Why the guard is needed: `New-LocalUser` accepts `gianni@tenant.ch` — `@` is **not** among the
 characters a local account name may not have — so a **local homonym of the cloud account** used to be
