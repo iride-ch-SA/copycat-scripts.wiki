@@ -52,14 +52,35 @@ addition had failed, and never read the group back.
 ## register-logon-task.ps1
 
 ```
-register-logon-task.ps1 -taskname <name> -command <path> [-sid <S-1-5-32-x>] [-quiet]
+register-logon-task.ps1 -taskname <name> -command <path> [-sid <S-1-5-32-x>] [-force] [-quiet]
 ```
 
 Registers a scheduled task that runs a command at every sign-in of every member of a local group, and
 **reads the registered task back** to prove its principal is the group that was asked for. Used by
-[`cats deploy Userlogin`](Recipe-Userlogin). Exits `0` when the task is registered and verified, `2` on
-any error — including a `-command` that does not exist, because a task pointing at a missing file fails
-silently at every sign-in.
+[`cats deploy Userlogin`](Recipe-Userlogin).
+
+| Code | Meaning |
+|---|---|
+| `0` | the task is registered and was read back for the group that was asked for |
+| `3` | the task was **already** registered for that group, running that command: nothing was changed |
+| `2` | any error — including a `-command` that does not exist, because a task pointing at a missing file fails silently at every sign-in |
+
+**A task that is already there is not written over in silence.** Before anything is registered the task
+is read back: if it runs the same command for the same group it is reported and left alone, and the
+helper exits `3`. Rewriting it would change nothing on the machine and would report a deployment that
+did not happen. `-force` registers it again anyway. A task that exists and **does not** match — another
+command, or the single-user task a fallback that failed halfway leaves behind — is named on the console,
+with what it runs and who for, and then rewritten.
+
+**A code above `1` only reaches a `.bat` caller if `powershell` is invoked with the tail**:
+
+```bat
+powershell -noprofile -executionpolicy bypass -command "& C:\Admin\Scripts\ps\register-logon-task.ps1 -taskname '...' -command '...' -sid S-1-5-32-545; exit $LASTEXITCODE"
+```
+
+Without `; exit $LASTEXITCODE`, `powershell -command` hands back `1` for **any** non-zero code, so `3`
+and `2` arrive as the same number and *already registered* reads as *not registered*. Measured, not
+assumed.
 
 **The principal is a group, not a user.** A logon task registered the plain way — `schtasks /create
 /sc onlogon` — belongs to the account that created it and starts for nobody else. On a Wild Cat that is

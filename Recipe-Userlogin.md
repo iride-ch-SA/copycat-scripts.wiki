@@ -32,7 +32,10 @@ nothing per-user to deploy.
    repository and `C:\Admin\Scripts` **is** the clone, so a missing one means an incomplete clone:
    restore it with `cats update Scripts reset`. Without it the task would point at nothing.
 2. Calls [`ps\register-logon-task.ps1`](PowerShell-Helpers) with the SID of the Users group,
-   `S-1-5-32-545`, and reads the registered task back to prove its principal is really that group.
+   `S-1-5-32-545`. The helper **reads the task back before writing anything**: if `Run userlogin script`
+   is already registered for that group and already runs that file, nothing is changed and the recipe
+   says so — see [Deploying a machine twice](#deploying-a-machine-twice-changes-nothing). It then reads
+   the registered task back to prove its principal is really that group.
 3. If the module the helper prefers is missing or refuses, the helper takes its second way — the task
    is created with `schtasks`, its definition is read back, the principal is rewritten into the group
    and the definition is imported over the task. **Nothing is left to be done by hand**: either the
@@ -46,6 +49,30 @@ pull as soon as a commit touches it. Until September 2026 this recipe created an
 `C:\Admin\Scripts\userlogin.bat` when it found none — a file that registered a task calling nothing,
 and blocked updates on the way. Everything a machine has of its own lives in `C:\Admin\Others`, which
 is outside version control for exactly this reason, and is written by `prepare`.
+
+## Deploying a machine twice changes nothing
+
+`cats deploy Userlogin` on a machine that is already deployed is **not an error and not work**:
+
+```
+WARNING   : "Run userlogin script" was already registered for every user of this machine, and was left as it is
+USAGE     : there is nothing to deploy twice. Delete it with schtasks /delete /tn "Run userlogin script" /f to register it from scratch
+```
+
+The recipe exits `0`. Registering the task again would produce the same task and report a deployment
+that did not happen — and the console line is the only thing that tells the operator whether this
+machine had already been through it.
+
+A task of that name that exists but **does not match** is another matter, and it is rewritten after
+being named:
+
+```
+WARNING   : 'Run userlogin script' is already on this machine, runs C:\Admin\Scripts\userlogin.bat for MBN-01\operatore, and does not match what was asked: it is registered again
+```
+
+That is what a machine deployed with an older version of this recipe looks like, and what the `schtasks`
+fallback leaves behind when it fails between creating the task and handing it to the group: a logon task
+that starts for the operator alone. Running the recipe again fixes it.
 
 ## Why the principal is a group
 
@@ -66,8 +93,13 @@ nowhere else.
 
 | Code | Meaning |
 |---|---|
-| `0` | the task is registered for the Users group and was read back |
+| `0` | the task is registered for the Users group and was read back — or was already registered that way and left alone, which the console line above says |
 | `2` | `C:\Admin\Scripts\userlogin.bat` is missing, or the task is not registered for the Users group — the lines above say which |
+
+The helper distinguishes the two `0` cases with its own code `3`, which reaches the recipe because
+`powershell` is called with `; exit $LASTEXITCODE`: without that tail every non-zero code arrives as
+`1`, and *already registered* would read as *not registered*. See
+[PowerShell helpers](PowerShell-Helpers).
 
 ## Undo
 
