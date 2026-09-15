@@ -65,6 +65,19 @@ silently at every sign-in.
 /sc onlogon` — belongs to the account that created it and starts for nobody else. On a Wild Cat that is
 the operator's account, so the sign-in script would work during the deployment and never again.
 
+**Two ways, and no manual step in either.** The first is `Register-ScheduledTask` with a group
+principal. If the `ScheduledTasks` module is missing or the call is refused, the second way creates the
+task with `schtasks /create /sc onlogon`, reads its definition back with `schtasks /query /xml ONE`,
+and imports it again with three things changed:
+
+* the `<Principal>` becomes `<GroupId>` with the SID, at `LeastPrivilege`;
+* the `<UserId>` inside `<LogonTrigger>` is removed — a logon trigger carries the account it was made
+  for, and a task that belongs to the group but triggers for one user still starts for one user;
+* the two battery settings and the execution limit are brought to the values of the first way.
+
+Whichever way was taken, the task is read back and its principal compared with the SID that was asked
+for. Nothing is ever left for the operator to finish in `taskschd.msc`.
+
 **The group is named by SID**, `S-1-5-32-545` by default, for the same reason as
 `set-localgroup-member.ps1` above: on a localised Windows `Users` is `Utenti`. The SID is translated to
 the local name with `SecurityIdentifier.Translate` before `New-ScheduledTaskPrincipal -GroupId` is given

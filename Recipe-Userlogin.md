@@ -16,9 +16,10 @@ per-user and per-machine hooks in `C:\Admin\Others`.
    a safety net for a hand-edited installation, not the normal path.
 2. Calls [`ps\register-logon-task.ps1`](PowerShell-Helpers) with the SID of the Users group,
    `S-1-5-32-545`, and reads the registered task back to prove its principal is really that group.
-3. If the helper cannot register the task, falls back to the plain
-   `schtasks /create /sc onlogon` — which registers it **for the current user only** — and says so, so
-   that the principal can be changed by hand in `taskschd.msc`.
+3. If the module the helper prefers is missing or refuses, the helper takes its second way — the task
+   is created with `schtasks`, its definition is read back, the principal is rewritten into the group
+   and the definition is imported over the task. **Nothing is left to be done by hand**: either the
+   task ends up registered for the Users group, or the recipe fails and says why.
 
 ## Why the principal is a group
 
@@ -40,8 +41,7 @@ nowhere else.
 | Code | Meaning |
 |---|---|
 | `0` | the task is registered for the Users group and was read back |
-| `1` | the fallback registered it for the current user: one manual step is left |
-| `2` | the task could not be created at all |
+| `2` | the task is not registered for the Users group — the lines above say which way failed |
 
 ## Undo
 
