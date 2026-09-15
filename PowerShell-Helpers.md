@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The eleven scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
+The twelve scripts in `C:\Admin\Scripts\ps\`, plus one library they share (`lib-account.ps1`, below). They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -88,10 +88,43 @@ on battery** and is not stopped when the machine goes onto battery. A sign-in sc
 when unplugged is a sign-in script that runs at the desk and nowhere else. It runs unelevated
 (`-RunLevel Limited`), with the rights of whoever signs in.
 
+## lib-account.ps1
+
+Not a script to run: a **library**, dot-sourced by the scripts that have to make sense of an account
+name.
+
+```powershell
+. (Join-Path $PSScriptRoot 'lib-account.ps1')
+```
+
+| Function | Question it answers |
+|---|---|
+| `Resolve-Principal <name>` | A typed name → the **SID** of a principal this machine knows, local, domain or Entra. Returns `@{ Name; Sid }`, where `Sid` is a `SecurityIdentifier` object and `Sid.Value` its text, or `$null` when no form of the name resolves |
+| `Test-LocalAccountName <name>` | Can a **local** account carry this name? `$null` if it can, the reason why not if it cannot. A guard, not a translation: a domain or an Entra account has no local counterpart |
+
+`Resolve-Principal` used to be copied in `set-localgroup-member.ps1`, `wireguard-operators.ps1` and
+`resolve-logon-name.ps1`, and the copies had already drifted: two handed back a `SecurityIdentifier` in
+`Sid` and the third a string, so a line moved between them would have compared a SID with its own text
+and matched never — which in these scripts reads as *not a member* said of a member.
+
+## test-local-name.ps1
+
+```
+test-local-name.ps1 -username <name>
+```
+
+Says whether a name is one a **local** account can be created under, and nothing else. Exits `0` if it
+is, `2` if it is not with the reason on standard error; nothing goes to standard output either way.
+It is the guard [`cats create User`](Recipe-User) runs before any of its three creation paths.
+
+Refused: a name carrying `@` (a UPN, so an Entra account), a name carrying `\` (a domain prefix), a
+name longer than 20 characters, one containing `" / \ [ ] : ; | = , + * ? < >`, one made of dots and
+spaces, one ending with a dot.
+
 ## resolve-logon-name.ps1
 
 ```
-resolve-logon-name.ps1 -username <name> [-quiet]
+resolve-logon-name.ps1 -username <name> [-local] [-quiet]
 ```
 
 Prints the name an account has in `%USERNAME%` once it signs in — the name the per-user files of this
@@ -129,6 +162,14 @@ The account is resolved to a SID first, with the same cascade of forms as
 the user may simply not have signed in on this machine yet, and source 4 answers.
 
 A name that cannot be part of a file name — `\ / : * ? " < > |` — is refused rather than written.
+
+**`-local` changes the contract**: the account has to be a **local** one and nothing is derived. The
+name is checked with `Test-LocalAccountName`, the SID is looked up with `Get-LocalUser`, and a name
+that resolves to nothing — or to an account that is not local — exits `2` instead of falling through to
+source 4. It is the form the callers that write something *per local account* need: the value under
+`Winlogon\SpecialAccounts\UserList`, which has no effect at all on a domain or an Entra account, so
+deriving a plausible name there would mean writing a value down that takes effect on nobody. Used by
+[`cats prepare User <name> show|hide`](Recipe-User).
 
 ## set-user-password.ps1
 

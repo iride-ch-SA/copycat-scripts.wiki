@@ -12,6 +12,20 @@ cats clean itadmin [ask|random]
 
 ## create
 
+**`cats create User` creates a local account and nothing else.** It does not create an account in a
+domain, it does not create one in a tenant, and a name that does not suit a local account is **refused**
+before any of the three creation paths runs — [`ps\test-local-name.ps1`](PowerShell-Helpers#test-local-nameps1)
+is asked first, and [`ps\set-user-password.ps1`](PowerShell-Helpers#set-user-passwordps1) asks the same
+question again where the account is actually made. A name with `@` or `\` in it, longer than 20
+characters, or carrying a character the SAM database forbids, gets an error naming the reason.
+
+Why the guard is needed: `New-LocalUser` accepts `gianni@tenant.ch` — `@` is **not** among the
+characters a local account name may not have — so a **local homonym of the cloud account** used to be
+created, and then duly added to Users and Remote Desktop Users, without a single error. For an account
+that lives in a domain or in a tenant the verbs that apply are
+[`cats prepare Userlogin`](Recipe-Userlogin) and [`cats prepare WireGuard`](Recipe-WireGuard), which
+work on the account as it is.
+
 The account is created enabled and with no expiry date, and it is **always** made a member of
 **Users**. Everything else follows the options:
 
@@ -83,6 +97,14 @@ Adds or removes the user under
 `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList`. Hidden means not
 listed on the sign-in screen; the account remains fully usable by typing its name. The same effect is
 available machine-wide through [`set-registry.bat local-user`](Scripts-Configuration).
+
+**The value is named after the name the account signs in under, not after what gets typed**, and it is
+measured on the machine with
+[`ps\resolve-logon-name.ps1 -local`](PowerShell-Helpers#resolve-logon-nameps1). That key lists **local**
+accounts: a domain or an Entra account is refused with an error, because for those the key does nothing.
+Until this was fixed the typed text was written as the name of the value — `reg add` accepts any name
+and returns `0` — so the recipe reported success while the account stayed on the sign-in screen and
+nothing said so.
 
 ## Implementation
 
