@@ -38,7 +38,9 @@ The script the scheduled task runs at every sign-in:
 3. calls `C:\Admin\Others\userlogin.bat` if it exists — per-machine customisation.
 
 Both hooks live in `C:\Admin\Others`, outside version control: that is where machine-specific logic
-belongs, so that `cats update Scripts` never overwrites it.
+belongs, so that `cats update Scripts` never overwrites it. They are created empty by
+[`cats prepare Userlogin`](Recipe-Userlogin), which is also what works out the name the per-user one
+must have — it is the `USERNAME` of that user, not the name typed on the command line.
 
 It is registered as a scheduled task by [`cats deploy Userlogin`](Recipe-Userlogin), which replaces the
 `deploy-userlogin.bat` script this page used to describe. `userlogin.bat` itself is not called by hand.

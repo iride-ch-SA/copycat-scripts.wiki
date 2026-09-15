@@ -2,7 +2,13 @@
 
 ```bat
 cats deploy Userlogin
+cats prepare Userlogin
+cats prepare Userlogin <account>
 ```
+
+`deploy` registers the sign-in task; `prepare` writes the files that task ends up calling.
+
+## cats deploy Userlogin
 
 Registers `C:\Admin\Scripts\userlogin.bat` as the scheduled task **`Run userlogin script`**, triggered
 at logon, **for every member of the Users group**. Run it once per machine, from an elevated prompt.
@@ -56,3 +62,51 @@ schtasks /query /tn "Run userlogin script" /v /fo list
 ```
 
 The `Run As User` line names the principal: it must be the Users group, not an account.
+
+## cats prepare Userlogin
+
+```bat
+cats prepare Userlogin                      REM C:\Admin\Others\userlogin.bat, for every user
+cats prepare Userlogin mario                REM C:\Admin\Others\mario.bat, for that user alone
+cats prepare Userlogin gianni@tenant.ch     REM an Entra account
+cats prepare Userlogin CONTOSO\gianni       REM a domain account
+```
+
+Writes the hooks [`userlogin.bat`](Scripts-Deployment) calls at every sign-in, and writes them **empty**:
+one comment line saying what the file is for, and nothing else. What goes inside is the job of whoever
+configures the machine.
+
+| Form | File | First line |
+|---|---|---|
+| no account | `C:\Admin\Others\userlogin.bat` | `REM Configure here commands runned for each user at logon` |
+| an account | `C:\Admin\Others\<name>.bat` | `REM Configure here commands runned for <name>` |
+
+`C:\Admin\Others` is created if it is missing, and the file is read back after being written. **An
+existing file is never overwritten**: it holds commands somebody put there, so the recipe says it left
+it alone and exits `0`.
+
+### The file name is the name the user signs in with, not the name that was typed
+
+`userlogin.bat` looks for `C:\Admin\Others\%username%.bat`, so the file has to be called after the
+`USERNAME` of that user — and that string is not always what gets typed on the command line. A domain
+account signs in as its `sAMAccountName`, which needs not be the prefix of its UPN; an Entra account
+signs in under a name the Cloud AP plugin makes up from the UPN, so `gianni@tenant.ch` is `gianni` on
+the machine. Getting it wrong costs nothing visible: the file is simply never called.
+
+[`ps\resolve-logon-name.ps1`](PowerShell-Helpers) does the conversion and **says on which source it read
+the answer** — the environment of a session that is open right now, `LookupAccountSid`, the profile
+folder of that SID, or, as a last resort, what was typed. The last case prints a `WARNING`, because it
+is derived and not measured:
+
+```
+WARNING   : 'gianni' is derived from what was typed and not measured on this machine:
+            check it against what echo %USERNAME% prints in a session of that user
+```
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | the file is there — written now, or already existed and was left alone |
+| `2` | no sign-in name could be worked out, or the file could not be written |
+

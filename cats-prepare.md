@@ -14,6 +14,7 @@ software — that is [`cats install`](cats-install).
 | [Cats.AdminFolders](Recipe-Cats.AdminFolders) | Creates `C:\Admin` and `Apps`, `Drivers`, `Installers`, `Others` |
 | [Cats.Scripts](Recipe-Cats.Scripts) | Updates the scripts, then adds `C:\Admin\Scripts` to the **system** PATH |
 | [Cats.Utils](Recipe-Cats.Utils) | Disk Cleanup profile, widgets disabled, power saving reset. **Interactive** |
+| [Userlogin](Recipe-Userlogin) | `cats prepare Userlogin [<account>]` — writes the empty sign-in hook of the machine, or of one user |
 | [User](Recipe-User) | `cats prepare User <name> show\|hide` — shows or hides a local user on the sign-in screen |
 | [WireGuard](Recipe-WireGuard) | `cats prepare WireGuard <name>\|users` — lets non-administrators start and stop the tunnels |
 
@@ -47,6 +48,8 @@ cats prepare AdminFolders
 cats prepare Scripts
 cats prepare Utils
 cats prepare User mario hide
+cats prepare Userlogin
+cats prepare Userlogin gianni@tenant.ch
 cats prepare WireGuard mario
 cats prepare WireGuard users
 cats prepare win-updates

@@ -22,7 +22,7 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – | – |
 | [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – | – |
 | [User](Recipe-User) | – | – | yes | yes | – | yes |
-| [Userlogin](Recipe-Userlogin) | – | – | – | – | yes | – |
+| [Userlogin](Recipe-Userlogin) | – | – | yes | – | yes | – |
 | [WireGuard](Recipe-WireGuard) | yes | – | yes | – | – | – |
 
 Where a package comes from:

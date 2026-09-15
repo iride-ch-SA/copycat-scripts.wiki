@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The ten scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
+The eleven scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -87,6 +87,48 @@ Two settings are deliberately not the defaults of `New-ScheduledTaskSettingsSet`
 on battery** and is not stopped when the machine goes onto battery. A sign-in script a laptop skips
 when unplugged is a sign-in script that runs at the desk and nowhere else. It runs unelevated
 (`-RunLevel Limited`), with the rights of whoever signs in.
+
+## resolve-logon-name.ps1
+
+```
+resolve-logon-name.ps1 -username <name> [-quiet]
+```
+
+Prints the name an account has in `%USERNAME%` once it signs in — the name the per-user files of this
+repository are called after, `C:\Admin\Others\<name>.bat` in [`userlogin.bat`](Scripts-Deployment) and
+`C:\Admin\Others\<name>.bgi` in [`set-background.bat`](Scripts-Configuration). Used by
+[`cats prepare Userlogin`](Recipe-Userlogin). Exits `0` with the name on standard output, `2` with
+nothing on it.
+
+**The name goes to standard output and nothing else does**, because the caller captures it with a
+`for /f`, which takes standard output and drops standard error. Every message the helper writes — what
+it resolved, where it read the answer, every `WARNING` — goes to standard error, where the operator
+still reads it on the console.
+
+**What gets typed is not what Windows uses.** A domain account signs in as its `sAMAccountName`, which
+needs not be the prefix of its UPN; an Entra account signs in under a name the Cloud AP plugin makes up
+from the UPN, so `gianni@tenant.ch` is `gianni` on the machine. The name is therefore **measured on the
+machine** wherever the machine can answer, and four sources are asked in this order:
+
+1. `HKU\<SID>\Volatile Environment`, which holds the very `USERNAME` of a session that is open right
+   now — no derivation at all, but only for a user who is signed in;
+2. `LookupAccountSid`, authoritative for a local or a domain account, where the name it hands back is
+   the one that signs in. It answers an Entra account with its UPN, which is *not* that name, so that
+   answer is left to the next source;
+3. the leaf of `ProfileImagePath` under `ProfileList`, the name Windows gave the profile folder of that
+   SID. For an Entra account that has signed in at least once this is the only measurable source. It is
+   asked after `LookupAccountSid` because a domain profile folder can carry the `.DOMAIN` or `.000`
+   suffix of a profile conflict;
+4. what was typed, less any `DOMAIN\` prefix and any `@tenant` suffix. **Derived, not measured**: this
+   case prints a `WARNING` telling the operator to check it against `echo %USERNAME%` in a session of
+   that user.
+
+The account is resolved to a SID first, with the same cascade of forms as
+[`set-localgroup-member.ps1`](PowerShell-Helpers#set-localgroup-memberps1) — the name as typed, then
+`AzureAD\` in front of a bare UPN, then the UPN alone. A name that resolves to nothing is not an error:
+the user may simply not have signed in on this machine yet, and source 4 answers.
+
+A name that cannot be part of a file name — `\ / : * ? " < > |` — is refused rather than written.
 
 ## set-user-password.ps1
 
