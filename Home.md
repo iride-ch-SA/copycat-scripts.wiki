@@ -19,6 +19,7 @@ anywhere else.
 | Update scripts, Office, Windows | [cats update](cats-update) |
 | Set up folders, PATH, sign-in screen | [cats prepare](cats-prepare) |
 | Create users or the hardware id | [cats create](cats-create) |
+| Register the sign-in task of the machine | [cats deploy](cats-deploy) |
 | Clean up disks, network, updates, passwords | [cats clean](cats-clean) |
 | Look up one recipe | [Recipe index](Recipes) |
 | Run something the `cats` command does not cover | [Deployment](Scripts-Deployment), [Configuration](Scripts-Configuration), [Maintenance](Scripts-Maintenance) |

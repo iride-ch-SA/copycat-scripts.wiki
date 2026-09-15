@@ -29,13 +29,6 @@ Builds a random name `PC-XXXXXXXXX` (9 characters from `A-Z0-9`) and runs
 `Rename-Computer -Restart`. **The machine reboots immediately**, with no confirmation. Use it on a
 freshly deployed Wild Cat before joining it to a domain or tenant.
 
-## deploy-userlogin.bat
-
-Registers `C:\Admin\Scripts\userlogin.bat` as a scheduled task named `Run userlogin script`, triggered
-`onlogon`, creating an empty `userlogin.bat` first if it is missing. Then it opens `taskschd.msc`,
-because one step is left to do by hand: **change the task principal to the Users group**, so that it
-runs for every user and not only for the one who created it.
-
 ## userlogin.bat
 
 The script the scheduled task runs at every sign-in:
@@ -46,3 +39,6 @@ The script the scheduled task runs at every sign-in:
 
 Both hooks live in `C:\Admin\Others`, outside version control: that is where machine-specific logic
 belongs, so that `cats update Scripts` never overwrites it.
+
+It is registered as a scheduled task by [`cats deploy Userlogin`](Recipe-Userlogin), which replaces the
+`deploy-userlogin.bat` script this page used to describe. `userlogin.bat` itself is not called by hand.

@@ -16,6 +16,7 @@ given, accepts the winget source agreements on the first run of each user, and t
 | `update` | implemented | [cats update](cats-update) |
 | `prepare` | implemented | [cats prepare](cats-prepare) |
 | `create` | implemented | [cats create](cats-create) |
+| `deploy` | implemented | [cats deploy](cats-deploy) |
 | `clean` | implemented | [cats clean](cats-clean) |
 | `uninstall` | **not implemented** — prints the call and does nothing | — |
 | `set` | **not implemented** — prints the call and does nothing | — |
@@ -31,7 +32,7 @@ order:
 2. `C:\Admin\Scripts\cats-recipes\Cats.<name>.bat` — the `Cats.` prefix is implicit, which is why
    `cats update Scripts` and `cats update Cats.Scripts` are the same command;
 3. a **shortcut** hardcoded in that verb script — for `install` a winget package id, for the other verbs
-   a block of inline commands;
+   a block of inline commands; `deploy` has none;
 4. for `install` only: anything else is passed straight to winget as a package id.
 
 The file name of a recipe **is** its command name. Adding `cats-recipes\Foo.bat` makes `cats install Foo`

@@ -10,6 +10,7 @@
 * [cats update](cats-update)
 * [cats prepare](cats-prepare)
 * [cats create](cats-create)
+* [cats deploy](cats-deploy)
 * [cats clean](cats-clean)
 
 **Recipes**
@@ -31,6 +32,7 @@
 * [Nvidia](Recipe-Nvidia)
 * [TeamViewerQS](Recipe-TeamViewerQS)
 * [User](Recipe-User)
+* [Userlogin](Recipe-Userlogin)
 * [WireGuard](Recipe-WireGuard)
 
 **Scripts outside cats**

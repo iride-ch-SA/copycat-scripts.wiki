@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The nine scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
+The ten scripts in `C:\Admin\Scripts\ps\`. They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -48,6 +48,32 @@ ADSI provider when a single orphaned SID makes the cmdlet refuse the whole group
 
 It replaces `set-rdpuser.ps1`, which added the user to Remote Desktop Users but exited `0` even when the
 addition had failed, and never read the group back.
+
+## register-logon-task.ps1
+
+```
+register-logon-task.ps1 -taskname <name> -command <path> [-sid <S-1-5-32-x>] [-quiet]
+```
+
+Registers a scheduled task that runs a command at every sign-in of every member of a local group, and
+**reads the registered task back** to prove its principal is the group that was asked for. Used by
+[`cats deploy Userlogin`](Recipe-Userlogin). Exits `0` when the task is registered and verified, `2` on
+any error — including a `-command` that does not exist, because a task pointing at a missing file fails
+silently at every sign-in.
+
+**The principal is a group, not a user.** A logon task registered the plain way — `schtasks /create
+/sc onlogon` — belongs to the account that created it and starts for nobody else. On a Wild Cat that is
+the operator's account, so the sign-in script would work during the deployment and never again.
+
+**The group is named by SID**, `S-1-5-32-545` by default, for the same reason as
+`set-localgroup-member.ps1` above: on a localised Windows `Users` is `Utenti`. The SID is translated to
+the local name with `SecurityIdentifier.Translate` before `New-ScheduledTaskPrincipal -GroupId` is given
+it, and the principal read back is translated the other way before being compared.
+
+Two settings are deliberately not the defaults of `New-ScheduledTaskSettingsSet`: the task **may start
+on battery** and is not stopped when the machine goes onto battery. A sign-in script a laptop skips
+when unplugged is a sign-in script that runs at the desk and nowhere else. It runs unelevated
+(`-RunLevel Limited`), with the rights of whoever signs in.
 
 ## set-user-password.ps1
 
