@@ -2,33 +2,38 @@
 
 ```bat
 cats deploy Userlogin
-cats deploy Userlogin <account>
 cats prepare Userlogin
 cats prepare Userlogin <account>
 ```
 
-`deploy` registers the sign-in task and writes the hook that task ends up calling; `prepare` writes
-that hook alone, for a machine whose task is already registered.
+**The two verbs do two different things, and neither does the other's job.** `deploy` registers the
+scheduled task that runs `C:\Admin\Scripts\userlogin.bat` at every logon — the hook, once per machine.
+`prepare` writes the files in `C:\Admin\Others` that this hook goes looking for — the content, as often
+as needed. `deploy` takes no account name: it writes no file at all.
 
 ## cats deploy Userlogin
 
 Registers `C:\Admin\Scripts\userlogin.bat` as the scheduled task **`Run userlogin script`**, triggered
 at logon, **for every member of the Users group**. Run it once per machine, from an elevated prompt.
+**This is all it does**: it registers the task and writes no file anywhere.
 
-What the task runs is described in [Deployment scripts](Scripts-Deployment): the wallpaper, then the
-per-user and per-machine hooks in `C:\Admin\Others`.
+`C:\Admin\Scripts\userlogin.bat` ships with the repository and is not to be edited. It applies the
+wallpaper through `set-background.bat`, then calls `C:\Admin\Others\<username>.bat` and
+`C:\Admin\Others\userlogin.bat` if they are there — see [Deployment scripts](Scripts-Deployment).
+Those two files are written by [`cats prepare Userlogin`](#cats-prepare-userlogin), never by `deploy`.
+
+A user name given to this verb is **ignored with a warning**, and the recipe says which verb writes
+files. Registering the task for the Users group already covers every user of the machine: there is
+nothing per-user to deploy.
 
 ## What it does
 
 1. Refuses to go on if `C:\Admin\Scripts\userlogin.bat` is missing. That file ships with the
    repository and `C:\Admin\Scripts` **is** the clone, so a missing one means an incomplete clone:
-   restore it with `cats update Scripts reset`.
-2. Writes the hook in `C:\Admin\Others` — `userlogin.bat` on its own, `<name>.bat` when an account is
-   given — exactly as [`cats prepare Userlogin`](#cats-prepare-userlogin) does, and never overwrites
-   one that is already there.
-3. Calls [`ps\register-logon-task.ps1`](PowerShell-Helpers) with the SID of the Users group,
+   restore it with `cats update Scripts reset`. Without it the task would point at nothing.
+2. Calls [`ps\register-logon-task.ps1`](PowerShell-Helpers) with the SID of the Users group,
    `S-1-5-32-545`, and reads the registered task back to prove its principal is really that group.
-4. If the module the helper prefers is missing or refuses, the helper takes its second way — the task
+3. If the module the helper prefers is missing or refuses, the helper takes its second way — the task
    is created with `schtasks`, its definition is read back, the principal is rewritten into the group
    and the definition is imported over the task. **Nothing is left to be done by hand**: either the
    task ends up registered for the Users group, or the recipe fails and says why.
@@ -39,8 +44,8 @@ per-user and per-machine hooks in `C:\Admin\Others`.
 there by a script is a local change to a tracked file, and the next `cats update Scripts` refuses to
 pull as soon as a commit touches it. Until September 2026 this recipe created an inert
 `C:\Admin\Scripts\userlogin.bat` when it found none — a file that registered a task calling nothing,
-and blocked updates on the way. The files this recipe writes are the hooks in `C:\Admin\Others`, which
-are outside version control because that is where machine-specific logic belongs.
+and blocked updates on the way. Everything a machine has of its own lives in `C:\Admin\Others`, which
+is outside version control for exactly this reason, and is written by `prepare`.
 
 ## Why the principal is a group
 
@@ -61,8 +66,8 @@ nowhere else.
 
 | Code | Meaning |
 |---|---|
-| `0` | the task is registered for the Users group and was read back, and the hook is in place |
-| `2` | `C:\Admin\Scripts\userlogin.bat` is missing, the hook could not be written, or the task is not registered for the Users group — the lines above say which |
+| `0` | the task is registered for the Users group and was read back |
+| `2` | `C:\Admin\Scripts\userlogin.bat` is missing, or the task is not registered for the Users group — the lines above say which |
 
 ## Undo
 
