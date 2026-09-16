@@ -10,6 +10,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 
 | Recipe | Effect |
 |---|---|
+| [Microsoft.Teams](Recipe-Microsoft.Teams) | `cats clean Microsoft.Teams` — removes every Teams on the machine, for every user |
 | [User](Recipe-User) | `cats clean User <name> [ask\|random]` — new password, account enabled, no expiry |
 
 ## Shortcuts
@@ -41,6 +42,7 @@ Public and then cannot be reached for support.
 cats clean itadmin              :: new random password for itadmin, shown once
 cats clean itadmin ask          :: typed in instead of generated
 cats clean User mario random
+cats clean Microsoft.Teams   :: every Teams off the machine, for every user
 cats clean disks
 cats clean sfc
 cats clean network

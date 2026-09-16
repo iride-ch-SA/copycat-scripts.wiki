@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The twelve scripts in `C:\Admin\Scripts\ps\`, plus one library they share (`lib-account.ps1`, below). They are always called by a recipe with
+The thirteen scripts in `C:\Admin\Scripts\ps\`, plus one library they share (`lib-account.ps1`, below). They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -327,3 +327,17 @@ file, which are the three things that make walking a mirror list safe rather tha
 
 **Not LibreOffice-specific.** Any recipe that needs a file from the TDF tree can call it with the
 release path and a file name.
+
+## remove-teams.ps1
+
+Takes every Microsoft Teams off the machine and reports what it took: the `MSTeams` and
+`MicrosoftTeams` packages for all users, their provisioned copies, the `Teams Machine-Wide Installer`
+MSI, the per-user classic copy in every profile listed under `ProfileList`, and the `Run` value that
+reinstalls classic Teams at logon. Used by [`cats clean Microsoft.Teams`](Recipe-Microsoft.Teams),
+which is where the whole picture is described.
+
+Exits `0` when something was removed, `1` when there was nothing to remove and `2` when a removal
+failed — so the recipe can tell an already clean machine from a failure. It refuses to start without an
+elevated prompt, and it prints its progress through `Write-Host` with colours rather than escape
+sequences, because `msiexec` and the Squirrel uninstaller are free to leave the console's
+virtual-terminal mode off when they return.

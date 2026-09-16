@@ -29,6 +29,7 @@
 * [LibreOffice](Recipe-LibreOffice)
 * [Machine](Recipe-Machine)
 * [Microsoft.Office](Recipe-Microsoft.Office)
+* [Microsoft.Teams](Recipe-Microsoft.Teams)
 * [Nvidia](Recipe-Nvidia)
 * [TeamViewerQS](Recipe-TeamViewerQS)
 * [User](Recipe-User)
