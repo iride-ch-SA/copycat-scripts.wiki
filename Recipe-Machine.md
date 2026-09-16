@@ -2,7 +2,7 @@
 
 ```
 cats prepare Machine
-cats create Machine [salt]
+cats create Machine
 ```
 
 Acts on the machine itself: `prepare` gives it a name, `create` computes its hardware identifier. Until
@@ -39,14 +39,20 @@ The identifier is the SHA-256 of a string built from, in order:
 * the serial numbers of the memory modules,
 * the serial numbers of the disks.
 
-An optional second parameter is passed to `ps\hid-generator.ps1` as an extra component, which yields a
-different identifier for the same machine — use it when a per-purpose id is wanted rather than a single
-machine-wide one.
+**There is no salt, and there never was.** A second parameter typed after `Machine` is accepted by the
+recipe and thrown away: `ps\hid-generator.ps1` declares one parameter only, the `-Verbose` switch, so a
+positional argument lands in `$args` and is never read. No error is raised, because a script without
+`[CmdletBinding()]` takes extra arguments in silence. `cats create Machine abc` and `cats create Machine`
+print the same identifier. Measured on pwsh 7.5.0, 2026-09-16; an earlier revision of this page claimed
+the salt reached the console but not the file, and that claim was wrong.
 
 The value is stable across reinstallations of Windows and changes when hardware changes: replacing a
 disk or a memory module changes the identifier.
 
 Implementation: `ps\hid-generator.ps1`, called twice by the recipe — once to display the value and once
-to capture it into the file. **The salt reaches the first call only**, so `cats create Machine <salt>`
-displays the salted identifier and writes the unsalted one to the file. Read the value off the console
-when a salt is given.
+to capture it into the file. Both calls compute the same value, so the console and the file agree.
+
+The helper does take a `-Verbose` switch, which prints each hardware component before the hash, but the
+recipe cannot reach it either: the parameter is quoted twice on its way through — `SET PARAM="%~2"` and
+then `"!PARAM!"` — so even `cats create Machine -v` arrives as a string. Run the helper directly for a
+verbose run: `powershell -noprofile -executionpolicy bypass -file C:\Admin\Scripts\ps\hid-generator.ps1 -v`.
