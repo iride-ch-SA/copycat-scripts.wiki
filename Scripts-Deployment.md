@@ -23,11 +23,11 @@ responsibility. The answer file is [`config\autounattend.xml`](Configuration-Fil
 Sealing order: updates → `cats clean` as needed → `rm-winget-source.bat` → `sysprep.bat`, no reboot in
 between.
 
-## rename-pc.bat
+## rename-pc.bat — removed
 
-Builds a random name `PC-XXXXXXXXX` (9 characters from `A-Z0-9`) and runs
-`Rename-Computer -Restart`. **The machine reboots immediately**, with no confirmation. Use it on a
-freshly deployed Wild Cat before joining it to a domain or tenant.
+Renaming a machine is [`cats prepare Machine`](Recipe-Machine) since September 2026. The script of the
+same name no longer exists in `C:\Admin\Scripts`: the recipe does what it did, random name and
+immediate reboot included, and reports the failures it used to swallow.
 
 ## userlogin.bat
 

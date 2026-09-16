@@ -20,7 +20,7 @@ after trimming, so it does not create a duplicate; and it does not truncate at 1
 Prints the machine hardware identifier: the SHA-256 of the BIOS serial number, the processor id, the
 MAC addresses of the physical adapters and the serial numbers of memory modules and disks. An optional
 argument is mixed in as an extra component, giving a different id for the same machine. Used by
-[`cats create HID`](Recipe-HID).
+[`cats create Machine`](Recipe-Machine).
 
 ## set-localgroup-member.ps1
 

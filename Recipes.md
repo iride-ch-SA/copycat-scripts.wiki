@@ -15,9 +15,9 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Cats.Utils](Recipe-Cats.Utils) | yes | – | yes | – | – | – |
 | [G360.Support](Recipe-G360.Support) | yes | – | – | – | – | – |
 | [Google.GWSMO](Recipe-Google.GWSMO) | yes | – | – | – | – | – |
-| [HID](Recipe-HID) | – | – | – | yes | – | – |
 | [HPSA9](Recipe-HPSA9) | yes | – | – | – | – | – |
 | [LibreOffice](Recipe-LibreOffice) | yes | – | – | – | – | – |
+| [Machine](Recipe-Machine) | – | – | yes | yes | – | – |
 | [Microsoft.Office](Recipe-Microsoft.Office) | yes | yes | – | – | – | – |
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – | – |
 | [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – | – |
@@ -32,6 +32,6 @@ Where a package comes from:
 | winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only), WireGuard |
 | Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, TeamViewerQS (winget as fallback) |
 | CopyCats storage bucket | Acronis.Agent, G360.Support |
-| No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, HID, User, Userlogin |
+| No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, Machine, User, Userlogin |
 
 To add one of your own, see [Writing a recipe](Writing-a-recipe).

@@ -56,7 +56,8 @@ cats update Windows                :: winget upgrades + Windows updates
 ```
 
 Machine-specific steps — `cats install Microsoft.Office`, `cats install HPSA9`,
-`cats prepare deploy-azure`, `rename-pc.bat` — are added as the case requires.
+`cats prepare deploy-azure`, `cats prepare Machine` — are added as the case requires.
+`cats prepare Machine` reboots the machine as soon as the name is written, so it goes last.
 
 For sealing a template rather than finishing a machine, see [Deployment scripts](Scripts-Deployment):
 `rm-winget-source.bat` **then** `sysprep.bat`, with no reboot in between.

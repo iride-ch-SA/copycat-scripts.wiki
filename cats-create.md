@@ -9,7 +9,7 @@ cats create <recipe|shortcut> [arguments]
 | Recipe | Effect |
 |---|---|
 | [User](Recipe-User) | Creates a local user |
-| [HID](Recipe-HID) | Computes the hardware identifier of the machine and writes it to `C:\Admin\Others\HID.txt` |
+| [Machine](Recipe-Machine) | Computes the hardware identifier of the machine and writes it to `C:\Admin\Others\HID.txt` |
 
 ## Shortcut: Admin
 
@@ -29,7 +29,7 @@ cats create User mario ask no-rdp   :: Users only, no remote desktop access
 cats create User mario hide         :: hidden from the sign-in screen, any form takes hide
 cats create Admin itadmin           :: administrative account, password typed in
 cats create Admin itadmin ask hide  :: the same, hidden from the sign-in screen
-cats create HID                     :: hardware id to C:\Admin\Others\HID.txt
+cats create Machine                 :: hardware id to C:\Admin\Others\HID.txt
 ```
 
 **Never type a password on the command line.** It becomes an argument of `net.exe`, visible in the
