@@ -22,6 +22,7 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | – | – | – | – | – | yes |
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – | – |
 | [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – | – |
+| [Tenant365](Recipe-Tenant365) | – | – | – | – | yes | – |
 | [User](Recipe-User) | – | – | yes | yes | – | yes |
 | [Userlogin](Recipe-Userlogin) | – | – | yes | – | yes | – |
 | [WireGuard](Recipe-WireGuard) | yes | – | yes | – | – | – |
@@ -33,6 +34,6 @@ Where a package comes from:
 | winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only), WireGuard |
 | Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, TeamViewerQS (winget as fallback) |
 | CopyCats storage bucket | Acronis.Agent, G360.Support |
-| No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, Machine, Microsoft.Teams, User, Userlogin |
+| No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, Machine, Microsoft.Teams, Tenant365, User, Userlogin |
 
 To add one of your own, see [Writing a recipe](Writing-a-recipe).

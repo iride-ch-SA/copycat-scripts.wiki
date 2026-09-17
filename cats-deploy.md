@@ -4,19 +4,22 @@
 cats deploy <recipe> [arguments]
 ```
 
-Registers what has to keep running on a machine **after** it has been deployed: things that are not an
-installation and not a one-off setting, but a hook the machine keeps executing on its own.
+Finishes a machine off: what has to keep running on it once it has been deployed, and what makes it
+ready for the tenant it is about to be joined to. These are run once per machine, at the end of its
+preparation, and they change how the machine behaves afterwards rather than what is installed on it.
 
 ## Recipes
 
 | Recipe | Effect |
 |---|---|
+| [Tenant365](Recipe-Tenant365) | Prepares the sign-in screen for a Microsoft 365 / Entra ID tenant, and hides `itadmin` from it. Does **not** join the tenant |
 | [Userlogin](Recipe-Userlogin) | Registers `userlogin.bat` as a scheduled task that runs at every user's sign-in, and writes the hook in `C:\Admin\Others` that the task calls |
 
 ## Usage
 
 ```bat
 cats deploy Userlogin               :: registers the sign-in task, once per machine
+cats deploy Tenant365               :: the sign-in screen, before the machine joins the tenant
 ```
 
 The verb resolves its parameter the same way the others do — `cats-recipes\<name>.bat`, then
@@ -25,10 +28,10 @@ not a recipe prints a warning and nothing happens: there are no inline shortcuts
 warning is only printed until a recipe has matched, because what follows a recipe name is passed to the
 recipe and judged by it — [`Userlogin`](Recipe-Userlogin) takes no parameter and says so.
 
-**`deploy` registers hooks, it does not write content.** What a deployed hook goes on to call is
-written by [`cats prepare`](cats-prepare), which is a different verb on purpose. And a recipe deployed
-this way writes nothing under `C:\Admin\Scripts`: that folder is the clone of the repository, and a
-file laid there stops `cats update Scripts` from pulling.
+**A hook registered here does not write content.** What a deployed hook goes on to call is written by
+[`cats prepare`](cats-prepare), which is a different verb on purpose. And a recipe deployed this way
+writes nothing under `C:\Admin\Scripts`: that folder is the clone of the repository, and a file laid
+there stops `cats update Scripts` from pulling.
 
 Run it from an **elevated** prompt. Registering a task whose principal is a group is a machine-wide
-change, and without administrator rights it fails.
+change, and so is writing under `HKLM`: without administrator rights both fail.

@@ -32,6 +32,7 @@
 * [Microsoft.Teams](Recipe-Microsoft.Teams)
 * [Nvidia](Recipe-Nvidia)
 * [TeamViewerQS](Recipe-TeamViewerQS)
+* [Tenant365](Recipe-Tenant365)
 * [User](Recipe-User)
 * [Userlogin](Recipe-Userlogin)
 * [WireGuard](Recipe-WireGuard)

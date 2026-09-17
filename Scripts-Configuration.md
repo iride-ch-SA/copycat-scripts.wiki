@@ -45,7 +45,15 @@ set-registry.bat <scope> <verb> [argument]
 | `wireguard-nonadmin-users` | `enable`, `disable` | `HKLM\SOFTWARE\WireGuard\LimitedOperatorUI` — half of what a non-administrator needs, the other half is the group membership: use [`cats prepare WireGuard`](Recipe-WireGuard) |
 
 `hide` for a user means "not listed on the sign-in screen": the account stays usable by typing its name.
-The same effect is reachable through [`cats prepare User <name> hide`](Recipe-User).
+The same effect is reachable through [`cats prepare User <name> hide`](Recipe-User), **which is the
+form to prefer**: it resolves the name the account really signs in under, and refuses one that is not
+on the machine. `set-registry.bat local-user` writes the name it is handed, and `reg add` returns `0`
+under any name.
+
+Until September 2026 the `local-user` scope never got the name at all: it was read inside the block
+that used it, and a block is parsed as one command, so `reg` was handed the value the variable had
+before the call — nothing, on the first run in a prompt. `hide` hid nobody and `show` removed nothing,
+and it appeared to work on a second run in the same window.
 
 ## set-permissions.bat
 

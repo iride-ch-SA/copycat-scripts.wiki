@@ -33,14 +33,11 @@ Set-PSRepository -Name 'PSGallery' -InstallationPolicy Trusted
 
 Run once per machine, before the first `cats update Windows`.
 
-### deploy-azure
+### deploy-azure — gone
 
-Prepares the sign-in screen for a machine that will be joined to Entra ID / Microsoft 365:
-
-* `set-registry.bat aad-users show` — local and connected users are enumerated on the sign-in screen;
-* `set-registry.bat local-user hide itadmin` — the local administrative account is hidden from it.
-
-The account stays fully usable: hidden means not listed, and it is reached by typing the user name.
+The sign-in screen of a machine about to be joined to a Microsoft 365 / Entra ID tenant is prepared by
+[`cats deploy Tenant365`](Recipe-Tenant365) since September 2026. The shortcut did the same two things
+and reported nothing about either.
 
 ## Usage
 
@@ -54,7 +51,6 @@ cats prepare Userlogin gianni@tenant.ch
 cats prepare WireGuard mario
 cats prepare WireGuard users
 cats prepare win-updates
-cats prepare deploy-azure
 cats prepare Machine
 ```
 
