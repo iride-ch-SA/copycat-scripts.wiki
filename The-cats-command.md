@@ -6,7 +6,11 @@ cats <verb> <parameter> [more parameters]
 
 `cats.bat` is a dispatcher and nothing else. It validates that a verb and at least one parameter were
 given, accepts the winget source agreements on the first run of each user, and then calls
-`C:\Admin\Scripts\cats-<verb>.bat` with the remaining arguments.
+`%CATS_HOME%\cats-<verb>.bat` with the remaining arguments.
+
+Before any of that it hands over to a copy of the installation under `%TEMP%`, so that a `git pull`
+cannot rewrite the files this run is reading: `%CATS_HOME%` is that copy and `%CATS_ROOT%` is
+`C:\Admin\Scripts`. See [the shadow copy](The-shadow-copy).
 
 ## Verbs
 
@@ -28,9 +32,9 @@ given, accepts the winget source agreements on the first run of each user, and t
 Each verb script loops over the parameters it is given and, for every one of them, resolves in this
 order:
 
-1. `C:\Admin\Scripts\cats-recipes\<name>.bat` — if it exists, it is called as
+1. `%CATS_HOME%\cats-recipes\<name>.bat` — if it exists, it is called as
    `<name>.bat <verb> <remaining parameters>`;
-2. `C:\Admin\Scripts\cats-recipes\Cats.<name>.bat` — the `Cats.` prefix is implicit, which is why
+2. `%CATS_HOME%\cats-recipes\Cats.<name>.bat` — the `Cats.` prefix is implicit, which is why
    `cats update Scripts` and `cats update Cats.Scripts` are the same command;
 3. a **shortcut** hardcoded in that verb script — for `install` a winget package id, for the other verbs
    a block of inline commands; `deploy` has none;

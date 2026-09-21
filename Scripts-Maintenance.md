@@ -24,6 +24,10 @@ run continues. `PSWindowsUpdate` must be installed ([`cats prepare win-updates`]
 `do-updates.bat` and `cats update Windows` overlap; the difference is that this one also pulls the
 scripts and updates Office.
 
+It is an entry point like `cats.bat`, so it hands over to a copy of the installation under `%TEMP%`
+before pulling anything: its `git pull` used to rewrite the file it was itself being read from. See
+[the shadow copy](The-shadow-copy).
+
 ## do-update-gitonly.bat
 
 One line: `do-updates.bat git-only`. Convenient as a scheduled task or a shortcut when only the scripts

@@ -33,6 +33,13 @@ anybody. Nothing else is special about it, and an operator can read the marker i
 **The marker is written before the step runs, not after.** A machine that restarts on its own in the
 middle of a step, or loses power there, must not bring the whole chain back from the beginning.
 
+`update Scripts` as a step of a chain is safe: the runner and everything it calls are read from a
+copy under `%TEMP%`, and `git` writes into `C:\Admin\Scripts` with nobody reading it. Before that
+copy existed, that step pulled over the 340 lines of `cats-resume.bat` while `cmd` was in the middle
+of them, `shutdown /r` included. See [the shadow copy](The-shadow-copy). The new code is picked up
+after the restart, because the scheduled task starts `C:\Admin\Scripts\cats-resume.bat` and not the
+copy.
+
 ## Asking for a restart
 
 ```bat

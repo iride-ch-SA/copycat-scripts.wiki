@@ -3,6 +3,7 @@
 * [Home](Home)
 * [Getting Started](Getting-Started)
 * [The cats command](The-cats-command)
+* [The shadow copy](The-shadow-copy)
 
 **Verbs**
 

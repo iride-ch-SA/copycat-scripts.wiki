@@ -13,8 +13,15 @@ introduce structural rewrites.
 2. **The first argument is the verb.** Branch on `"%~1"=="install"` and so on, and `exit /b 2` at the
    end of the file for any verb the recipe does not implement.
 3. **Exit codes**: `0` done, `1` nothing to do or a non-blocking warning, `2` error or unsupported verb.
-4. **Absolute paths.** `C:\Admin\Scripts\...` everywhere: a recipe is called from an unknown working
-   directory.
+4. **Absolute paths, through the two variables.** A recipe is called from an unknown working
+   directory, so nothing is relative — but `C:\Admin\Scripts` is no longer written literally.
+   `call "%CATS_HOME%\..."` for another `.bat`, including the `if exist` that guards it;
+   `%CATS_ROOT%\ps\...` for a PowerShell helper, `%CATS_ROOT%\config\...` for a configuration file,
+   and `%CATS_ROOT%` for anything a scheduled task or `git` has to point at. Add the fallback at the
+   top of the file, so the recipe still works when it is called on its own:
+   `if not defined CATS_ROOT set "CATS_ROOT=C:\Admin\Scripts"` and, if the recipe calls another
+   `.bat`, `if not defined CATS_HOME set "CATS_HOME=%CATS_ROOT%"`. Why there are two:
+   [the shadow copy](The-shadow-copy).
 5. **Check, do not assume.** Verify the file exists after a download, verify the package is really
    installed after an installer that may lie about its exit code.
 6. **Downloads** go to `C:\Admin\Installers` for installers that are run and discarded,

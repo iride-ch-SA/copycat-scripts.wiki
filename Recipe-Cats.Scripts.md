@@ -24,14 +24,22 @@ Does nothing if `C:\Admin\Scripts` does not exist.
 cats update Scripts
 ```
 
-`git --git-dir=C:\Admin\Scripts\.git --work-tree=C:\Admin\Scripts pull`. The explicit `--git-dir` and
-`--work-tree` mean the command works from any current directory.
+`git --git-dir=%CATS_ROOT%\.git --work-tree=%CATS_ROOT% pull`, with `CATS_ROOT` being
+`C:\Admin\Scripts`. The explicit `--git-dir` and `--work-tree` mean the command works from any
+current directory.
+
+The pull lands on files that nobody is reading: the run itself is being read from a copy under
+`%TEMP%`. Before that copy existed this command corrupted its own execution, and the two things to
+know about it are on [the shadow copy](The-shadow-copy) — in particular that the update applies from
+the next command on, and that the one pull that cannot be safe is the one bringing this mechanism to
+a machine without it, which is done with `git -C C:\Admin\Scripts pull`.
 
 ```bat
 cats update Scripts reset
 ```
 
-**Destructive.** `rmdir /s /q C:\Admin\Scripts` and then a fresh
+**Destructive**, and it now really empties the folder: while the run was read from
+`C:\Admin\Scripts` itself, `rmdir` could not delete the files being executed. `rmdir /s /q C:\Admin\Scripts` and then a fresh
 `git clone https://github.com/iride-ch-SA/copycat-scripts.git C:\Admin\Scripts`. Everything local under
 that folder is lost, including any local modification. Machine-specific material belongs in
 `C:\Admin\Others`, which this does not touch.
