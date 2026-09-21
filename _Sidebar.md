@@ -23,6 +23,7 @@
 * [Cats.Base](Recipe-Cats.Base)
 * [Cats.Scripts](Recipe-Cats.Scripts)
 * [Cats.Utils](Recipe-Cats.Utils)
+* [Drivers](Recipe-Drivers)
 * [G360.Support](Recipe-G360.Support)
 * [Google.GWSMO](Recipe-Google.GWSMO)
 * [HPSA9](Recipe-HPSA9)

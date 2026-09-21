@@ -13,6 +13,7 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Cats.Base](Recipe-Cats.Base) | yes | – | – | – | – | – |
 | [Cats.Scripts](Recipe-Cats.Scripts) | – | yes | yes | – | – | – |
 | [Cats.Utils](Recipe-Cats.Utils) | yes | – | yes | – | – | – |
+| [Drivers](Recipe-Drivers) | yes | – | – | – | – | – |
 | [G360.Support](Recipe-G360.Support) | yes | – | – | – | – | – |
 | [Google.GWSMO](Recipe-Google.GWSMO) | yes | – | – | – | – | – |
 | [HPSA9](Recipe-HPSA9) | yes | – | – | – | – | – |
@@ -34,6 +35,7 @@ Where a package comes from:
 | winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only), WireGuard |
 | Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, TeamViewerQS (winget as fallback) |
 | CopyCats storage bucket | Acronis.Agent, G360.Support |
+| Already on disk | Drivers, from whatever is under `C:\Admin\Drivers` |
 | No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, Machine, Microsoft.Teams, Tenant365, User, Userlogin |
 
 To add one of your own, see [Writing a recipe](Writing-a-recipe).

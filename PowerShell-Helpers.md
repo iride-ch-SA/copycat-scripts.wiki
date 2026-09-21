@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The thirteen scripts in `C:\Admin\Scripts\ps\`, plus one library they share (`lib-account.ps1`, below). They are always called by a recipe with
+The fourteen scripts in `C:\Admin\Scripts\ps\`, plus one library they share (`lib-account.ps1`, below). They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -341,3 +341,26 @@ failed — so the recipe can tell an already clean machine from a failure. It re
 elevated prompt, and it prints its progress through `Write-Host` with colours rather than escape
 sequences, because `msiexec` and the Squirrel uninstaller are free to leave the console's
 virtual-terminal mode off when they return.
+
+## driver-scan.ps1
+
+```
+driver-scan.ps1 [-Path <folder>] [-Check]
+```
+
+Finds the devices this machine has no working driver for, finds the driver packages under `-Path`
+(`C:\Admin\Drivers` by default) that claim one of *those* devices, and installs them with
+`pnputil /add-driver <inf> /install`. With `-Check` it reports and installs nothing. Used by
+[`cats install Drivers`](Recipe-Drivers), which is where the reasoning is written down.
+
+What needs a driver is read from Windows — a present device whose status is not `OK`, with a problem
+code a driver can answer, `28` first among them — rather than from any hardware list; the codes that
+mean disabled, unplugged or awaiting a restart are counted and named instead. What fits is read out of
+the `.inf` files themselves: the hardware ids are pulled from the file and matched against the device
+ids at field boundaries, so a package written for `PCI\VEN_8086&DEV_A0F0` serves a device that
+enumerates with a `SUBSYS` and a `REV` after it.
+
+Exits `0` when a driver was installed (or, with `-Check`, is available), `1` when every device is
+already working, `2` on a failure or an unelevated prompt, and `3` when a device needs a driver the
+library does not have — the one case that needs a person. The device state is read back after
+installing, so the last line is how many devices work now, not how many packages were handed over.

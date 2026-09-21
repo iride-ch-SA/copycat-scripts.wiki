@@ -16,6 +16,7 @@ recipe, `Cats.`-prefixed recipe, shortcut, and finally winget.
 | [BgInfo](Recipe-BgInfo) | Sysinternals BgInfo into `C:\Admin\Apps`, runnable by all users |
 | [Cats.Base](Recipe-Cats.Base) | Chrome, Firefox, VLC, Acrobat Reader |
 | [Cats.Utils](Recipe-Cats.Utils) | BgInfo and the Acronis agent |
+| [Drivers](Recipe-Drivers) | The drivers this machine is missing, out of the packages under `C:\Admin\Drivers` |
 | [G360.Support](Recipe-G360.Support) | The G360 support tool plus its desktop shortcut |
 | [Google.GWSMO](Recipe-Google.GWSMO) | Google Workspace Sync for Microsoft Outlook |
 | [HPSA9](Recipe-HPSA9) | HP Support Assistant 9, attended |
