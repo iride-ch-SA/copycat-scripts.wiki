@@ -12,14 +12,14 @@ preparation, and they change how the machine behaves afterwards rather than what
 
 | Recipe | Effect |
 |---|---|
-| [Tenant365](Recipe-Tenant365) | Prepares the sign-in screen for a Microsoft 365 / Entra ID tenant, and hides `itadmin` from it. Does **not** join the tenant |
+| [Tenant365](Recipe-Tenant365) | Prepares the sign-in screen for a Microsoft 365 / Entra ID tenant, hides `itadmin` from it, and opens Settings on the page the join is done from. It does **not** join the tenant itself — the steps on screen are the operator's |
 | [Userlogin](Recipe-Userlogin) | Registers `userlogin.bat` as a scheduled task that runs at every user's sign-in, and writes the hook in `C:\Admin\Others` that the task calls |
 
 ## Usage
 
 ```bat
 cats deploy Userlogin               :: registers the sign-in task, once per machine
-cats deploy Tenant365               :: the sign-in screen, before the machine joins the tenant
+cats deploy Tenant365               :: the sign-in screen, then the page the operator joins from
 ```
 
 The verb resolves its parameter the same way the others do — `cats-recipes\<name>.bat`, then

@@ -5,10 +5,14 @@ cats deploy Tenant365
 ```
 
 Gets the machine ready for a **Microsoft 365 / Entra ID tenant**: the sign-in screen lists the accounts
-that will sign in on it, and the local administrative account is taken off that list.
+that will sign in on it, the local administrative account is taken off that list, and Settings is then
+opened on the page the tenant join is done from.
 
-**It does not join the tenant.** The join is done from Settings, or by a provisioning package. This
-recipe runs before it, so that the tenant account can be picked on the first sign-in.
+**The recipe does not join the tenant — it opens the procedure that does.** The steps on screen, the
+tenant account, its password and its second factor are the operator's: nothing about the join is
+automated or typed by the script, and the account it needs is not one the recipe could hold. The two
+sign-in-screen settings are written **before** the page is opened, so the tenant account can be picked
+on the first sign-in.
 
 Until September 2026 the same two settings were the `deploy-azure` shortcut of
 [`cats prepare`](cats-prepare), which no longer exists. Inline in a verb script it could not report
@@ -25,6 +29,10 @@ the same `DONE` line as one that took them.
 2. **`cats prepare User itadmin hide`** — writes `itadmin` under
    `Winlogon\SpecialAccounts\UserList`, which keeps it off the sign-in screen. **Hidden is not
    disabled**: the account signs in as before, by typing its name.
+3. **Settings, on Access work or school** — `ms-settings:workplace`, the page a machine is normally
+   joined from. It is asked **last**, because the sign-in screen is meant to be ready before the join,
+   and it is **skipped** on a machine `dsregcmd /status` already reports as `AzureAdJoined : YES`:
+   opening the wizard there would only invite a second join.
 
 The second step goes through the [`User`](Recipe-User) recipe rather than through
 `set-registry.bat local-user`, because that recipe resolves the name the account really signs in under
@@ -39,13 +47,42 @@ the recipe is ignored with a warning.
 `unable to find the specified registry key or value` on the way through. **That line is expected** and
 is not the outcome — what is judged is the code of the last command, and the recipe reports it.
 
+## Opening the join
+
+Two ways in, tried in that order, both of them the plain URI of the page — no switch, no argument, no
+automation of the wizard itself:
+
+```bat
+explorer.exe "ms-settings:workplace"
+start "" "ms-settings:workplace"
+```
+
+`explorer.exe` hands the URI to the shell **already running in this session**, which brings Settings up
+as the signed-in user. That is the way that survives an elevated prompt, where a packaged app is not
+always allowed to be activated by an elevated process — and this recipe is run elevated, because its
+first two steps write under `HKLM`. `start` is the second try, for a session whose shell is not up.
+
+Neither hands back a usable exit code: `explorer.exe` exits as soon as the shell has taken the URI. What
+the recipe judges instead is whether **`SystemSettings.exe` is in the process list** afterwards, read
+five times with two seconds in between. Two limits of that check, both known:
+
+- it says the app is **up**, not that it is on the right page. An operator who already had Settings open
+  passes it on the first read;
+- a machine slow enough to need more than ten seconds fails it while the page is on its way. The two
+  registry settings are written either way, and the recipe says so in the warning — the only cost is
+  exit code `3` on a machine that was in fact fine.
+
+The built-in `Administrator` account is the case where neither way in is expected to work: packaged apps
+are not activated for it. Sign in as an ordinary administrative account for this recipe.
+
 ## Exit codes
 
 | Code | Meaning |
 |:--:|---|
-| `0` | Both settings applied |
-| `1` | The sign-in screen is ready, but `itadmin` is not an account of this machine, so nothing was hidden |
+| `0` | Both settings applied and the join page is up — or the machine is joined to a tenant already, in which case the page was not opened |
+| `1` | The sign-in screen is ready, but `itadmin` is not an account of this machine, so nothing was hidden **and the join page was not opened** — the message asks for a second run, and that run opens it |
 | `2` | A step failed — an unelevated prompt is the usual reason |
+| `3` | Both settings are written, but Settings did not come up. Open it by hand: Settings, Accounts, Access work or school, Connect |
 
 ## When to run it
 
@@ -54,13 +91,13 @@ and **before** the join:
 
 ```bat
 cats create Admin itadmin          :: the account this recipe hides
-cats deploy Tenant365              :: the sign-in screen, before the join
+cats deploy Tenant365              :: the sign-in screen, then the join page
 ```
 
 From an **elevated** prompt: both settings live under `HKLM`.
 
 Running it twice changes nothing and is not an error: both settings are written as they are meant to
-be, not toggled.
+be, not toggled, and once the machine is joined the page is no longer opened.
 
 ## Showing itadmin again
 
