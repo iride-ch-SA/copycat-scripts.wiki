@@ -38,11 +38,18 @@ a machine without it, which is done with `git -C C:\Admin\Scripts pull`.
 cats update Scripts reset
 ```
 
-**Destructive**, and it now really empties the folder: while the run was read from
-`C:\Admin\Scripts` itself, `rmdir` could not delete the files being executed. `rmdir /s /q C:\Admin\Scripts` and then a fresh
-`git clone https://github.com/iride-ch-SA/copycat-scripts.git C:\Admin\Scripts`. Everything local under
-that folder is lost, including any local modification. Machine-specific material belongs in
-`C:\Admin\Others`, which this does not touch.
+**Destructive**, and since [the shadow copy](The-shadow-copy) it really empties the folder: while the
+run was read from `C:\Admin\Scripts` itself, `rmdir` could not delete the files being executed and the
+tree survived half standing.
+
+That is why the clone comes **first**, into `C:\Admin\Scripts.new`. Only once that folder exists and
+holds a `cats.bat` is the old tree removed and the new one renamed over it. A clone that failed after
+the `rmdir` — no network, no `git`, no credentials — would otherwise leave the machine with no `cats`
+at all: nothing on the system PATH and no command for the [resume](cats-resume) task. On failure the
+recipe says so, removes the partial clone and leaves `C:\Admin\Scripts` untouched, exit code 2.
+
+Everything local under that folder is lost, including any local modification. Machine-specific
+material belongs in `C:\Admin\Others`, which this does not touch.
 
 `do-updates.bat git-reset` is the harder variant: `fetch --all` plus `reset --hard origin/main`, which
 discards local changes without deleting the folder. See [Maintenance scripts](Scripts-Maintenance).

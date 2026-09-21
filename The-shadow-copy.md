@@ -48,7 +48,10 @@ behaves exactly as it did before.
   `cats resume` that is not a loss: the step after a restart is started by the scheduled task, which
   points at `CATS_ROOT` and therefore runs the new code.
 * `cats update Scripts reset` now really deletes the folder: before, `rmdir` could not remove the
-  files that were being run from it.
+  files that were being run from it. That cuts both ways, so the recipe was reordered — it clones into
+  `C:\Admin\Scripts.new` first and renames over the old tree only once the clone is on disk, because
+  an `rmdir` that now succeeds followed by a clone that fails would leave the machine with no `cats`
+  at all. See [Recipe Cats.Scripts](Recipe-Cats.Scripts).
 * One pull can never be safe, the one that brings this mechanism to a machine that does not have it
   yet. Install it with `git -C C:\Admin\Scripts pull` from an elevated prompt.
 
