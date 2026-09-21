@@ -18,6 +18,7 @@ given, accepts the winget source agreements on the first run of each user, and t
 | `create` | implemented | [cats create](cats-create) |
 | `deploy` | implemented | [cats deploy](cats-deploy) |
 | `clean` | implemented | [cats clean](cats-clean) |
+| `resume` | implemented | [cats resume](cats-resume) |
 | `uninstall` | **not implemented** — prints the call and does nothing | — |
 | `set` | **not implemented** — prints the call and does nothing | — |
 | `backup` | **not implemented** — calls `cats-backup.bat`, which does not exist in the repository | — |

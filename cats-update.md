@@ -21,12 +21,18 @@ Three steps, in order:
 
 1. `winget upgrade --all`, with package and source agreements accepted;
 2. `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force`;
-3. `Import-Module PSWindowsUpdate; Get-WindowsUpdate -Install -AcceptAll -AutoReboot`.
+3. `ps\windows-update.ps1`: one pass of Windows Update, with `-IgnoreReboot`.
 
-**`-AutoReboot`: the machine reboots by itself** if an update requires it. Do not run this on a machine
-somebody is working on.
+**One pass never means "up to date".** Windows Update only shows what is left after a restart, so the
+helper answers `0` for nothing left to install, `1` for come back after a restart, and `2` when the
+module or the update service could not be used. On `1` the recipe calls
+[`cats resume`](cats-resume) `request again`: what is left of the chain is written down, the machine
+restarts, and this step runs once more when an administrator signs in — until a pass finds nothing.
 
-`PSWindowsUpdate` must be present, otherwise step 3 fails on the `Import-Module`. Install it once with
+**The machine is not rebooted from under the caller.** `-AutoReboot` is not passed any more: a restart
+ordered by Windows Update itself loses whatever step came after this one.
+
+`PSWindowsUpdate` must be present, otherwise step 3 says so and stops. Install it once with
 [`cats prepare win-updates`](cats-prepare).
 
 ## Usage

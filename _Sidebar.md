@@ -12,6 +12,7 @@
 * [cats create](cats-create)
 * [cats deploy](cats-deploy)
 * [cats clean](cats-clean)
+* [cats resume](cats-resume)
 
 **Recipes**
 
@@ -23,6 +24,7 @@
 * [Cats.Base](Recipe-Cats.Base)
 * [Cats.Scripts](Recipe-Cats.Scripts)
 * [Cats.Utils](Recipe-Cats.Utils)
+* [Cats.Wildcat](Recipe-Cats.Wildcat)
 * [Drivers](Recipe-Drivers)
 * [G360.Support](Recipe-G360.Support)
 * [Google.GWSMO](Recipe-Google.GWSMO)

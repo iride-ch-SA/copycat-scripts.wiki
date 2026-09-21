@@ -1,0 +1,81 @@
+# cats resume
+
+```
+cats resume
+cats resume status
+cats resume cancel
+```
+
+Carries a chain of `cats` steps across the restarts it needs. A step that is done but needs a restart
+before the next one can run says so instead of restarting the machine itself; what is left of the chain
+is written down, a scheduled task is registered, and the machine restarts. The next administrator to
+sign in picks the chain up without typing anything.
+
+Three pieces and nothing else:
+
+| Piece | What it is |
+|---|---|
+| `C:\Admin\Others\resume.state` | The marker. Plain `key=value`: `ORIGIN` the invocation that opened the chain, `CHAIN` the steps still to run, `CYCLE` how many restarts so far, `STARTED` when it began |
+| `Resume cats chain` | A scheduled task that runs `C:\Admin\Scripts\cats-resume.bat` at every sign-in of the **Administrators** group (`S-1-5-32-544`), **elevated**. Registered only when a restart is about to happen, removed as soon as the chain is over |
+| `cats-resume.bat` | The runner. Takes one step off the marker, writes the marker back, runs the step, and looks at whether it asked for a restart |
+
+## The steps
+
+A step is written the way it is typed after `cats`, and the steps are separated by a **plus sign**:
+
+```
+install Drivers+update Scripts+clean Wildcat virtio+clean Wildcat gpu+update Windows
+```
+
+A pipe would be an operator of `cmd` on every line that echoes or sets the chain; a plus is nothing to
+anybody. Nothing else is special about it, and an operator can read the marker in notepad.
+
+**The marker is written before the step runs, not after.** A machine that restarts on its own in the
+middle of a step, or loses power there, must not bring the whole chain back from the beginning.
+
+## Asking for a restart
+
+```bat
+call C:\Admin\Scripts\cats-resume.bat request
+call C:\Admin\Scripts\cats-resume.bat request again
+```
+
+That one line is how a recipe says *I am done, but nothing after me can run until this machine
+restarts*. It is **not** guessed from an exit code, and that is deliberate: the convention that a step
+which fails does not stop the ones after it stays intact, and only the distinct "a restart is needed"
+signal is acted upon.
+
+With `again` the step goes back at the head of the chain and runs once more after the restart. That is
+how [`cats update Windows`](cats-update) keeps going until a pass finds nothing left, and how
+[`cats install Drivers`](Recipe-Drivers) counts the devices still missing a driver only once the ones
+just installed are in charge.
+
+`request` writes `C:\Admin\Others\resume.reboot` and returns. The restart is ordered by the runner, not
+by the step: a recipe run by hand, outside a chain, leaves the flag behind and nothing restarts.
+
+## The ceiling
+
+Eight restarts. Past that the chain stops, the marker is left where it is, the task is removed and the
+console says what is still to do — a loop of restarts that does not converge is a real outcome with
+Windows Update, and restarting blindly is worse than stopping.
+
+## Opening a chain
+
+```bat
+call C:\Admin\Scripts\cats-resume.bat open "clean Wildcat" "install Drivers+update Windows"
+```
+
+Called by a recipe, never typed. A marker of **another** origin is somebody else's chain half done — a
+`cats install Drivers` typed by hand while a [`Wildcat`](Recipe-Cats.Wildcat) is in the middle of its
+own — and it is shown and confirmed before it is written over.
+
+## Usage
+
+```bat
+cats resume            :: run what the marker still holds, without waiting for a sign-in
+cats resume status     :: what chain is pending, and what is left of it
+cats resume cancel     :: drop the chain, the marker and the task
+```
+
+Run it from an **elevated** prompt: it registers a task whose principal is a group, and the steps it
+resumes install drivers and updates.

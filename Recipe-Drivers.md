@@ -12,6 +12,10 @@ answers both. A package that fits no device of this machine is left where it is.
 
 `check` does the two questions and stops: nothing is installed, and the report is the same.
 
+A driver that asks for a restart before it is fully in charge does not restart the machine here:
+[`cats resume`](cats-resume) is told that a restart is needed, and the chain this recipe is part of
+orders it once it has written down what is left. Run by hand, outside a chain, nothing restarts.
+
 ## How it decides
 
 **What needs a driver comes from Windows, not from a hardware list.** Every device that is present and

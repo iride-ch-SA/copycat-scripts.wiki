@@ -52,12 +52,17 @@ addition had failed, and never read the group back.
 ## register-logon-task.ps1
 
 ```
-register-logon-task.ps1 -taskname <name> -command <path> [-sid <S-1-5-32-x>] [-force] [-quiet]
+register-logon-task.ps1 -taskname <name> -command <path> [-sid <S-1-5-32-x>] [-elevated] [-timelimit <PTnH>] [-force] [-quiet]
 ```
 
 Registers a scheduled task that runs a command at every sign-in of every member of a local group, and
 **reads the registered task back** to prove its principal is the group that was asked for. Used by
-[`cats deploy Userlogin`](Recipe-Userlogin).
+[`cats deploy Userlogin`](Recipe-Userlogin) and by [`cats resume`](cats-resume).
+
+`-elevated` makes the task run with the highest rights the account has, which is what a task resuming an
+installation needs and what a sign-in script does not; `-timelimit` is how long the scheduler lets it run,
+ISO 8601, `PT1H` by default. **The run level is part of what is compared** when a task of that name is
+already there, so an unelevated task is rewritten instead of being taken for the one that was asked for.
 
 | Code | Meaning |
 |---|---|
@@ -361,6 +366,31 @@ ids at field boundaries, so a package written for `PCI\VEN_8086&DEV_A0F0` serves
 enumerates with a `SUBSYS` and a `REV` after it.
 
 Exits `0` when a driver was installed (or, with `-Check`, is available), `1` when every device is
-already working, `2` on a failure or an unelevated prompt, and `3` when a device needs a driver the
-library does not have — the one case that needs a person. The device state is read back after
+already working, `2` on a failure or an unelevated prompt, `3` when a device needs a driver the
+library does not have — the one case that needs a person — and `4` when a driver was installed and
+`pnputil` asked for a restart before it is fully in charge. `4` is `0` with a restart pending, not a
+failure: it is what lets the caller chain the restart instead of leaving it to whoever reads the
+console. The device state is read back after
 installing, so the last line is how many devices work now, not how many packages were handed over.
+
+## windows-update.ps1
+
+```
+windows-update.ps1 [-check] [-quiet]
+```
+
+One pass of Windows Update through `PSWindowsUpdate`, installed with `-IgnoreReboot`, and an answer the
+caller can act on. Used by [`cats update Windows`](cats-update).
+
+Windows Update does not show everything it has in one go: a cumulative update installs, the machine
+restarts, and only then does the next one appear. So a single pass cannot say *this machine is up to
+date* — it can only say *this pass installed something and a restart is pending*, and the caller runs it
+again after the restart until a pass finds nothing. That loop is [`cats resume`](cats-resume), not this
+file.
+
+Exits `0` when nothing is left to install and no restart is pending, `1` when a restart is needed before
+the next pass, and `2` when `PSWindowsUpdate` is missing or the update service did not answer. A restart
+is read from the three places Windows records one — the servicing stack key, the Windows Update key, and
+`PendingFileRenameOperations` — because none of them is the one the others are.
+
+`-check` reports and installs nothing.

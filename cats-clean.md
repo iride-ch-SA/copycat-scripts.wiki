@@ -10,6 +10,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 
 | Recipe | Effect |
 |---|---|
+| [Cats.Wildcat](Recipe-Cats.Wildcat) | `cats clean Wildcat` — the whole post-deploy chain of a machine imaged from a Copy Cat template, restarts included |
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | `cats clean Microsoft.Teams` — removes every Teams on the machine, for every user |
 | [User](Recipe-User) | `cats clean User <name> [ask\|random]` — new password, account enabled, no expiry |
 
@@ -22,7 +23,6 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | `dism-online` | `DISM /Online` component store: `/AnalyzeComponentStore`, then `/StartComponentCleanup /ResetBase`, then `/RestoreHealth` |
 | `network` | `ipconfig /release` + `/renew`, `/flushdns`, then every connection profile set to **Private** |
 | `win-updates` | Stops `wuauserv` and `bits`, empties `%windir%\SoftwareDistribution`, restarts them — **then reboots** |
-| `wildcat-deploy` | `winget uninstall RedHat.VirtIO` — removes the virtual machine drivers from a deployed template |
 | `itadmin` | New password for the `itadmin` account, via the `User` recipe |
 
 **`cats clean win-updates` reboots the machine.** It pauses for a key press first, so it is not
@@ -46,7 +46,7 @@ cats clean Microsoft.Teams   :: every Teams off the machine, for every user
 cats clean disks
 cats clean sfc
 cats clean network
-cats clean wildcat-deploy
+cats clean Wildcat            :: the post-deploy chain, restarts included
 ```
 
 `cats clean itadmin` is a guarded shortcut: it is skipped when the first parameter of the command was
