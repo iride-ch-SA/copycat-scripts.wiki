@@ -1,8 +1,15 @@
 # PowerShell helpers
 
-The nineteen scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
+The twenty scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
+
+Since 2026-09-22 every one of them declares `[CmdletBinding()]` and carries a `trap`: an argument a
+script does not declare is refused instead of being dropped into `$args` unread, and an unhandled error
+names itself and the line it came from instead of leaving the caller a bare exit code with nothing to
+read. `$ErrorActionPreference` was deliberately **not** changed on the scripts that did not already set
+it: turning non-terminating errors into terminating ones alters what working code does, and that is a
+change to make one script at a time with a test, not in a sweep.
 
 ## add-system-path.ps1
 
@@ -17,10 +24,20 @@ after trimming, so it does not create a duplicate; and it does not truncate at 1
 
 ## hid-generator.ps1
 
+```
+hid-generator.ps1 [-Verbose]
+```
+
 Prints the machine hardware identifier: the SHA-256 of the BIOS serial number, the processor id, the
-MAC addresses of the physical adapters and the serial numbers of memory modules and disks. An optional
-argument is mixed in as an extra component, giving a different id for the same machine. Used by
+MAC addresses of the physical adapters and the serial numbers of memory modules and disks. One line on
+standard output and nothing else, because the caller captures it with `for /f`. Used by
 [`cats create Machine`](Recipe-Machine).
+
+**It takes no argument but `-Verbose`** — there is no salt and there never was; an earlier version of
+this page said an optional argument was mixed into the hash, and that was wrong. Since 2026-09-22 the
+script has `[CmdletBinding()]`, so an argument it does not declare is refused with a message instead of
+landing in `$args` unread, and `-Verbose` writes its walk through the components to the **verbose
+stream** rather than to standard output: a verbose run no longer pollutes a capture.
 
 ## set-localgroup-member.ps1
 
@@ -501,6 +518,40 @@ Exits `0` when something was removed — with `-Check`, when something would be 
 has nothing in the store, `2` when the store could not be read, and `3` when every candidate was in use
 and none could be removed. Rolling back: the packages come from the virtio-win iso and are re-staged
 with `pnputil /add-driver`. Nothing here touches a device, only the store. Needs an elevated prompt.
+
+## set-autologon.ps1
+
+```
+set-autologon.ps1 [-Mode on|off|status] [-Username <name>] [-Password <secret>]
+                  [-Answer <path>] [-AppPath <folder>]
+```
+
+Turns the Windows automatic logon on and off, so a chain that restarts the machine several times gets
+through its own restarts without a sign-in at each one. Used by
+[`cats clean Wildcat`](Recipe-Cats.Wildcat) — on as its first step, off as its last — and by
+[`cats resume`](cats-resume), which switches it off whenever a chain ends, however it ends.
+
+Enabling runs `Autologon.exe` from `C:\Admin\Apps` with `/accepteula`, and the Sysinternals eula flag
+is written to the registry as well: an unattended chain that stops on a dialog nobody is in front of is
+worse than one that does not start. Disabling does **not** go through Autologon at all — the
+Sysinternals page offers only the Disable button and the shift key, and no command line — so the script
+writes `AutoAdminLogon` to `0` under `Winlogon` and removes `DefaultUserName`, `DefaultDomainName` and
+any `DefaultPassword` another tool may have left there in clear.
+
+**Both directions read the registry back**, because Autologon does not verify the credentials it is
+given and answers nothing useful: what the console reports is the state of the machine, not the return
+of a command.
+
+**The account and its password come from the answer file**, `config\autounattend.xml`, which is where
+the account was created — `itadmin`, with the deployment default that lives in the repository on
+purpose. Reading them there rather than carrying a copy is deliberate: a credential written in two
+places is a credential that will disagree with itself. The password is never printed. **No password is
+ever changed here**: that is the last step of the procedure, it belongs to the operator, and a
+generated password set by a chain nobody is watching is a password nobody can read back.
+
+Exits `0` when the automatic logon is on after an `on`, or was on and is now off after an `off`, or is
+on for `status`; `1` when there was nothing to do; `2` on a failure; `3` when `on` was asked for and
+Autologon is not on the machine. Needs an elevated prompt: it writes under `HKLM`.
 
 ## windows-update.ps1
 

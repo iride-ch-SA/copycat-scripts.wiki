@@ -7,10 +7,22 @@ cats prepare Cats.Utils
 
 ## install
 
-Calls two recipes in turn, each only if its file is present:
+Puts the tools every machine carries into `C:\Admin\Apps`:
 
 * [BgInfo](Recipe-BgInfo) — the wallpaper tool used by [`set-background.bat`](Scripts-Configuration);
-* [Acronis.Agent](Recipe-Acronis.Agent) — the Snap Deploy agent.
+* **Autologon** — `Microsoft.Sysinternals.Autologon`, the Sysinternals tool
+  [`cats clean Wildcat`](Recipe-Cats.Wildcat) uses to get through its own restarts without a sign-in
+  at each one.
+
+**Autologon is here, in the image, and not in the deployment that uses it**, for a reason worth
+keeping: the first restart a Wildcat chain asks for can happen *before that machine has a network* —
+the first step installs the drivers, the network card among them — so a tool to be downloaded at that
+moment is a tool that is not there. It also gets no `set-permissions`, unlike BgInfo: BgInfo runs at
+the logon of every user, Autologon is for an administrator.
+
+[Acronis.Agent](Recipe-Acronis.Agent) **was removed from this list on 2026-09-22**: the Snap Deploy
+agent is not used any more. The recipe stays where it is and `cats install Acronis.Agent` still works,
+for the machines that still want it.
 
 ## prepare
 

@@ -64,6 +64,14 @@ again from at the next start.
 `request` writes `C:\Admin\Others\resume.reboot` and returns. The restart is ordered by the runner, not
 by the step: a recipe run by hand, outside a chain, leaves the flag behind and nothing restarts.
 
+## The automatic logon
+
+**A chain that ends switches the automatic logon off**, whatever ended it — finished, cancelled, or
+stopped at the ceiling below. `cats clean Wildcat` switches it on for its own restarts and off as its
+last step, but a chain can also stop somewhere in the middle, and a machine that leaves for a client
+signing itself in as an administrator is the one outcome that would really matter. The runner is
+therefore the second place that switches it off, and it is quiet when there was nothing to switch off.
+
 ## The ceiling
 
 Twelve restarts, raised from eight on 2026-09-22 when `cats clean Wildcat` grew two restarts of its own

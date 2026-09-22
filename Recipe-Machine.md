@@ -41,23 +41,27 @@ The identifier is the SHA-256 of a string built from, in order:
 * the serial numbers of the memory modules,
 * the serial numbers of the disks.
 
-**There is no salt, and there never was.** A second parameter typed after `Machine` is accepted by the
-recipe and thrown away: `ps\hid-generator.ps1` declares one parameter only, the `-Verbose` switch, so a
-positional argument lands in `$args` and is never read. No error is raised, because a script without
-`[CmdletBinding()]` takes extra arguments in silence. `cats create Machine abc` and `cats create Machine`
-print the same identifier. Measured on pwsh 7.5.0, 2026-09-16; an earlier revision of this page claimed
-the salt reached the console but not the file, and that claim was wrong.
+**There is no salt, and there never was.** `ps\hid-generator.ps1` takes no argument but `-Verbose`, so
+`cats create Machine abc` and `cats create Machine` print the same identifier. Until 2026-09-22 the
+recipe carried a branch that pretended to pass that word to the helper, where it landed in `$args` and
+was dropped in silence — a script without `[CmdletBinding()]` takes extra arguments without a word. The
+branch is gone: a second parameter is now **named on the console as ignored**, and the helper has
+`[CmdletBinding()]`, so anything handed to it directly is refused instead of swallowed. Adding a salt
+would be a change to the helper, not to the recipe.
 
 The value is stable across reinstallations of Windows and changes when hardware changes: replacing a
 disk or a memory module changes the identifier.
 
-Implementation: `ps\hid-generator.ps1`, called twice by the recipe — once to display the value and once
-to capture it into the file. Both calls compute the same value, so the console and the file agree.
+Implementation: `ps\hid-generator.ps1`, called **once**. Until 2026-09-22 the recipe ran it twice —
+once to display the value and once to capture it into the file — and although both runs compute the
+same value, console and file were two answers to the same question with nothing holding them together.
+The identifier is now computed once, shown, and written; the write puts the redirection first,
+`> "file" echo !HID!`, because the usual order writes the space before the `>` into the file as well.
 
-The helper does take a `-Verbose` switch, which prints each hardware component before the hash, but the
-recipe cannot reach it either: the parameter is quoted twice on its way through — `SET PARAM="%~2"` and
-then `"!PARAM!"` — so even `cats create Machine -v` arrives as a string. Run the helper directly for a
-verbose run: `powershell -noprofile -executionpolicy bypass -file C:\Admin\Scripts\ps\hid-generator.ps1 -v`.
+`-Verbose`, or `-v`, walks through each hardware component before the hash. Since 2026-09-22 it writes
+to the **verbose stream** rather than to standard output, so a caller capturing the identifier captures
+the identifier alone even in a verbose run: `powershell -noprofile -executionpolicy bypass -file
+C:\Admin\Scripts\ps\hid-generator.ps1 -v`.
 
 ## cats clean Machine
 

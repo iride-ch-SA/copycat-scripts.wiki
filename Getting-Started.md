@@ -47,7 +47,7 @@ cats prepare Scripts               :: update the scripts, put them on the system
 cats prepare win-updates           :: NuGet + PSWindowsUpdate, needed by "cats update Windows"
 cats prepare Utils                 :: cleanmgr profile, widgets off, power saving off  (interactive)
 cats install Cats.Base             :: Chrome, Firefox, VLC, Acrobat Reader
-cats install Cats.Utils            :: BgInfo, Acronis Agent
+cats install Cats.Utils            :: BgInfo, Autologon
 cats install TeamViewerQS          :: remote assistance for every user
 cats create Admin itadmin          :: local administrative account, password typed in
 cats deploy Userlogin              :: the sign-in task, run once per machine

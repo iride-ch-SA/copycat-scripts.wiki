@@ -38,14 +38,21 @@ order:
    `cats update Scripts` and `cats update Cats.Scripts` are the same command;
 3. a **shortcut** hardcoded in that verb script — for `install` a winget package id, for the other verbs
    a block of inline commands; `deploy` has none;
-4. for `install` only: anything else is passed straight to winget as a package id.
+4. for `install` only: a word that is neither a recipe nor a shortcut is passed straight to winget as
+   a package id — **unless a recipe was already recognised on the same line**, in which case the word
+   is that recipe's argument and is left to it. `cats install Drivers check` asks for a check of the
+   Drivers recipe and no longer also asks winget for a package called `check`; `cats install Chrome
+   Firefox VLC`, where no recipe is recognised, is unchanged.
 
 The file name of a recipe **is** its command name. Adding `cats-recipes\Foo.bat` makes `cats install Foo`
 work with no other change anywhere.
 
 ## Shorthand
 
-* **Case is irrelevant.** The pages of this wiki use mixed case for readability only.
+* **Case is irrelevant.** The pages of this wiki use mixed case for readability only. True of the
+  recipe name, of the shortcuts, and — since 2026-09-22 — of the **verb** as well: until then only
+  `resume` was compared case-insensitively, so `cats Install Drivers` matched nothing, printed
+  `DONE` and exited `0`. Sixty-eight comparisons across the repository were given `/I`.
 * **`Cats.` is optional.** `cats prepare AdminFolders` = `cats prepare Cats.AdminFolders`.
 * **Several parameters at once.** The verb scripts loop over every argument, so
   `cats install Chrome Firefox VLC` is valid.
