@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The seventeen scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
+The nineteen scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -543,3 +543,25 @@ work — no elevation, or not one of the folders it clears exists. A file in use
 is left in place and counted in a warning. A path longer than `MAX_PATH` stops the .NET call and not
 the shell, so a removal that fails that way is retried through `cmd` with the `\\?\` prefix before
 the item is given up on.
+
+## retrim-volumes.ps1
+
+Runs `Optimize-Volume -ReTrim` on every volume of the machine that can take it. Used by
+[`cats clean disks`](cats-clean), which is where the reason is described: on a virtual machine a
+delete frees space inside the guest and nothing at all in the `vmdk` or the `vhdx`, and the retrim is
+what tells the layer underneath that those blocks are free.
+
+It takes every fixed NTFS or ReFS volume with a drive letter whose file system is not asking to be
+repaired — `Scan Needed`, `Spot Fix Needed` and `Full Repair Needed` are `chkdsk` work, not this.
+Removable and network drives, CD-ROMs, RAW, FAT32 and exFAT cannot carry the operation. A volume with
+no drive letter answers with the NUL character and not with an empty string, which is the detail that
+decides whether the EFI and recovery partitions are recognised as such: they are left out unless
+`-All` is given. A volume whose storage stack does not pass TRIM through refuses the retrim; that is
+reported and the remaining volumes are done.
+
+`-List` names the volumes a retrim would take and stops there. `-TestVolumes` is a test hook standing
+in for `Get-Volume`, so the choice of the volumes — the part that can get this wrong — can be
+exercised from a machine that is not Windows.
+
+Exits `0` when at least one volume was retrimmed, `1` when there was no volume to retrim or not one
+took it, and `2` when it cannot work — no elevation, or no `Optimize-Volume` on the machine.

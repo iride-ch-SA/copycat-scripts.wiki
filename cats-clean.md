@@ -19,7 +19,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 
 | Shortcut | Effect |
 |---|---|
-| `disks` | `cleanmgr /sagerun:1` — the Disk Cleanup profile built by [`cats prepare Utils`](cats-prepare) |
+| `disks` | `cleanmgr /sagerun:1` — the Disk Cleanup profile built by [`cats prepare Utils`](cats-prepare) — and then `Optimize-Volume -ReTrim` on **every** volume that can take it, not on `C:` alone. `cats clean disks list` says which volumes the retrim would take, runs no `cleanmgr` and removes nothing |
 | `tmp` | Every log and every temporary file on the machine: `Windows\Temp` and the `Temp` of every profile, `Prefetch`, the Windows Update download cache, `Windows\Logs`, `System32\LogFiles`, `Panther` and `Sysprep\Panther`, the minidumps and `MEMORY.DMP`, the Windows Error Reporting queues, the crash dumps and `INetCache` of every profile, every event log, and the recycle bin. `cats clean tmp list` says what it would free and removes nothing |
 | `sfc` | `sfc /scannow` |
 | `dism-online` | `DISM /Online` component store: `/AnalyzeComponentStore`, then `/StartComponentCleanup /ResetBase`, then `/RestoreHealth` |
@@ -34,6 +34,20 @@ it has written down what is left to do, and the series carries on by itself afte
 hand, outside a chain, nothing restarts: restart it yourself. Until 2026-09-22 this shortcut paused
 for a key press and then rebooted unconditionally, which took away both what followed on the command
 line and any chain it was part of.
+
+**`cats clean disks` ends with a retrim, and that is what gives space back on a virtual machine.**
+`cleanmgr` deletes files: inside the guest the free space grows, on the host nothing moves — the blocks
+stay allocated in the `vmdk`, the `vhdx` or the LUN until the guest says they are free. `Optimize-Volume
+-ReTrim` is that message, and on a physical SSD it is the same operation, handing back to the drive the
+blocks a delete only marked as free. The order matters: the files go first, the retrim second.
+
+Which volumes it takes: every **fixed** NTFS or ReFS volume with a drive letter and a file system that
+is not asking to be repaired. Removable drives, network drives, CD-ROMs, RAW, FAT32 and exFAT cannot
+take the operation. Volumes with no drive letter — EFI, recovery, Microsoft reserved — are left out on
+purpose: they are small, written once, and hold what the machine boots from. A volume whose storage
+stack does not carry TRIM through — an old virtual controller, a RAID set, a device with no UNMAP —
+refuses the retrim: it is reported, the others are done, and no setting of the machine changes it. On a
+large volume the retrim takes its time.
 
 **`cats clean dism-online` runs `/ResetBase`**, which discards superseded component versions: installed
 updates can no longer be uninstalled after it. That is intended on a template, not always on a
@@ -63,7 +77,8 @@ cats clean itadmin              :: new random password for itadmin, shown once
 cats clean itadmin ask          :: typed in instead of generated
 cats clean User mario random
 cats clean Microsoft.Teams   :: every Teams off the machine, for every user
-cats clean disks
+cats clean disks             :: cleanmgr, then a retrim of every volume that takes one
+cats clean disks list        :: which volumes the retrim would take, nothing removed
 cats clean tmp                :: logs and temporaries out, before a sysprep
 cats clean tmp list           :: what it would free, nothing removed
 cats clean sfc

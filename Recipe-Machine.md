@@ -64,7 +64,8 @@ verbose run: `powershell -noprofile -executionpolicy bypass -file C:\Admin\Scrip
 Runs the whole maintenance series of the machine, in this order:
 
 1. [`cats clean disks`](cats-clean) — `cleanmgr /sagerun:1`, the Disk Cleanup profile that
-   [`cats prepare Utils`](cats-prepare) writes
+   [`cats prepare Utils`](cats-prepare) writes, and then a `ReTrim` of every volume that takes one,
+   which is what gives the space back on a virtual machine
 2. [`cats clean tmp`](cats-clean) — every log and every temporary file
 3. [`cats clean win-updates`](cats-clean) — the Windows Update folder, **a restart follows**
 4. [`cats clean dism-online`](cats-clean) — the component store
