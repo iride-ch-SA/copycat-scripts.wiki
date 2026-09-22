@@ -20,7 +20,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | Shortcut | Effect |
 |---|---|
 | `disks` | `cleanmgr /sagerun:1` — the Disk Cleanup profile built by [`cats prepare Utils`](cats-prepare) — and then `Optimize-Volume -ReTrim` on **every** volume that can take it, not on `C:` alone. `cats clean disks list` says which volumes the retrim would take, runs no `cleanmgr` and removes nothing |
-| `tmp` | Every log and every temporary file on the machine: `Windows\Temp` and the `Temp` of every profile, `Prefetch`, the Windows Update download cache, `Windows\Logs`, `System32\LogFiles`, `Panther` and `Sysprep\Panther`, the minidumps and `MEMORY.DMP`, the Windows Error Reporting queues, the crash dumps and `INetCache` of every profile, every event log, and the recycle bin. `cats clean tmp list` says what it would free and removes nothing |
+| `tmp` | Every log and every temporary file on the machine: `Windows\Temp` and the `Temp` of every profile, `Prefetch`, the Windows Update download cache, `Windows\Logs`, `System32\LogFiles`, `Panther` and `Sysprep\Panther`, the minidumps and `MEMORY.DMP`, the Windows Error Reporting queues, the crash dumps and `INetCache` of every profile, **the event logs that hold records**, and the recycle bin. `cats clean tmp list` says what it would free and removes nothing |
 | `sfc` | `sfc /scannow` |
 | `dism-online` | `DISM /Online` component store: `/AnalyzeComponentStore`, then `/StartComponentCleanup /ResetBase`, then `/RestoreHealth` |
 | `network` | `ipconfig /release` + `/renew`, `/flushdns`, then every connection profile set to **Private** |
@@ -56,6 +56,21 @@ customer machine.
 **`cats clean network` sets every network profile to Private.** On a machine that is on a public
 network this weakens the firewall profile. It exists because a freshly deployed machine often lands in
 Public and then cannot be reached for support.
+
+**Only the event logs that hold something are cleared**, and that is worth a line because the console
+used to say otherwise. `wevtutil el` lists every channel *registered* on the machine — some 1200 on a
+Windows 11 — and clearing an empty channel succeeds, so a sweep of the whole list reported the same
+`1202` and `1200` on a machine that had just been swept as on one that had never been: the figure was a
+property of Windows, not of the state of the machine. The record count of every channel is now read in
+one call and the empty ones are skipped, so the number on the console is the number of logs that really
+had something in them — some fifty on a machine just installed — and a second run in a row says *no
+event log holds any record*.
+
+**The copy of cats the run is standing on is left where it is, and the console names it.** The shadow
+copy under `%TEMP%` — see [the shadow copy](The-shadow-copy) — is made when the command starts, and the
+sweep cannot remove the code it is executing. Everything else under that folder goes, **including the
+shadow copies of earlier runs**: the one line about a folder left in place is about the current run's
+own copy and about nothing else, which is the opposite of a leftover.
 
 **`cats clean tmp` is what a template gets before `sysprep`.** An image carries whatever is left in
 the temporary folders, in the event logs and in the crash dumps into every machine deployed from it,
