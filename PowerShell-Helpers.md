@@ -507,7 +507,8 @@ set-autologon.ps1 [-Mode on|off|status] [-Username <name>] [-Password <secret>]
 Turns the Windows automatic logon on and off, so a chain that restarts the machine several times gets
 through its own restarts without a sign-in at each one. Used by
 [`cats clean Wildcat`](Recipe-Cats.Wildcat) — on as its first step, off as its last — and by
-[`cats resume`](cats-resume), which switches it off whenever a chain ends, however it ends.
+[`cats resume`](cats-resume), which asserts it again before every restart it orders and switches it off
+whenever a chain ends, however it ends.
 
 Enabling runs `Autologon.exe` from `C:\Admin\Apps` with `/accepteula`, and the Sysinternals eula flag
 is written to the registry as well: an unattended chain that stops on a dialog nobody is in front of is
@@ -519,6 +520,12 @@ any `DefaultPassword` another tool may have left there in clear.
 **Both directions read the registry back**, because Autologon does not verify the credentials it is
 given and answers nothing useful: what the console reports is the state of the machine, not the return
 of a command.
+
+**The logon is written for the name the machine will have at the next restart**, read from
+`HKLM\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName`, not from `%COMPUTERNAME%`. A
+stored automatic logon carries a machine name, and `cats prepare Machine` renames the machine and then
+asks for a restart: written with the running name, the logon would not take at the boot that follows.
+With no rename pending the two names are the same.
 
 **The account and its password come from the answer file**, `config\autounattend.xml`, where the
 account is created: `itadmin`, with the deployment default. `-Username` and `-Password` override them.

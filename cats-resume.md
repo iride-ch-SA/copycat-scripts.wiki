@@ -67,9 +67,15 @@ by the step: a recipe run by hand, outside a chain, leaves the flag behind and n
 ## The automatic logon
 
 **A chain that ends switches the automatic logon off**, whatever ended it — finished, cancelled, or
-stopped at the ceiling below. `cats clean Wildcat` switches it on for its own restarts and off as its
-last step; the runner switches it off as well, so a chain that stops in the middle does not leave the
+stopped at the ceiling below. `cats clean Wildcat` switches it on as its first step and off as its
+last; the runner switches it off as well, so a chain that stops in the middle does not leave the
 machine signing itself in. It is quiet when there is nothing to switch off.
+
+**And the runner asserts it again before every restart it orders**, rather than trusting the one
+assertion at the head of the chain to survive a dozen of them. It does so only for a chain that still
+carries its own `clean Wildcat autologon off`, so a chain that never asked for an automatic logon —
+`cats clean Machine` — never gets one. The assertion is best effort: when it does not take, the console
+says that this restart waits for a sign-in and the chain is not lost.
 
 ## The ceiling
 

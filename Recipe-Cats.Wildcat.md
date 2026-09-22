@@ -5,6 +5,7 @@ cats clean Wildcat
 cats clean Wildcat virtio
 cats clean Wildcat gpu
 cats clean Wildcat restart
+cats clean Wildcat background
 cats clean Wildcat autologon on|off
 ```
 
@@ -13,8 +14,9 @@ hardware. Replaces the `wildcat-deploy` shortcut of [`cats clean`](cats-clean), 
 VirtIO guest drivers.
 
 The steps are not run one after the other inside the recipe: they are handed to
-[`cats resume`](cats-resume) as a chain, so the machine can restart where it has to and carry on when an
-administrator signs in again.
+[`cats resume`](cats-resume) as a chain, so the machine can restart where it has to and carry on by itself.
+**The chain reaches its end unattended**: it signs itself back in at every restart it orders, and nobody
+has to be in front of the machine between the first step and the last.
 
 | # | Step | Why there |
 |:--:|---|---|
@@ -29,9 +31,10 @@ administrator signs in again.
 | 9 | `cats install Drivers` | What that enumeration brought up |
 | 10 | `cats update Windows` | Everything else, run again after each restart until nothing is left |
 | 11 | `cats install Drivers` | Once more: Windows Update installs drivers of its own and brings devices up with them, and a pass with nothing to do says so and costs one enumeration |
-| 12 | `cats clean Wildcat autologon off` | From here on the machine asks for a sign-in again |
-| 13 | `cats prepare Machine` | The random name, which takes effect at the restart it asks for |
-| 14 | `cats create Machine` | The hardware identifier, written on the machine as it will be delivered |
+| 12 | `cats prepare Machine` | The random name, which takes effect at the restart it asks for |
+| 13 | `cats create Machine` | The hardware identifier, taken after that last restart, on the machine as it will be delivered |
+| 14 | `cats clean Wildcat background` | The wallpaper, drawn on a machine that by now carries its final name |
+| 15 | `cats clean Wildcat autologon off` | The last act, always: the machine stops signing itself in |
 
 **The order matters.** Removing the VirtIO drivers before the real ones are installed leaves a machine
 without a network or a disk driver, and every step from 3 on needs the network that step 2 is there to
@@ -64,7 +67,11 @@ one source of truth for them.
 
 The chain restarts the machine several times — two restarts of its own plus whatever the drivers and
 Windows Update ask for — and without an automatic logon each one waits for an administrator to sign in.
-Step 1 switches it on with [`set-autologon.ps1`](PowerShell-Helpers) and step 12 switches it off.
+Step 1 switches it on with [`set-autologon.ps1`](PowerShell-Helpers) and step 15, the last of the
+chain, switches it off. In between, [`cats resume`](cats-resume) **asserts it again before every
+restart it orders**, so a dozen restarts are a dozen assertions rather than one that has to survive
+them all. Only a chain that carries its own `autologon off` gets this: a chain that never asked for an
+automatic logon — `cats clean Machine` — does not find itself signing the machine in.
 [`cats resume`](cats-resume) switches it off as well **whenever a chain ends**, however it ends:
 finished, cancelled, or stopped at the restart ceiling. A machine must not leave for a client signing
 itself in as an administrator, so the switch-off is in both places.
@@ -74,8 +81,10 @@ every machine starts from after a deploy. The helper reads it from that file rat
 copy of it.
 
 **No password is changed by the chain.** Changing the `itadmin` password is the last step of the
-procedure and it is done by hand: the operator runs `cats clean User itadmin random`, reads the new
-password and files it. A generated password set by a chain nobody is watching cannot be read back.
+**deployment procedure**, which goes on after this chain has finished and includes whatever is
+particular to the client. It is done by hand: the operator runs `cats clean User itadmin random`, reads
+the new password and files it. A generated password set by a chain nobody is watching cannot be read
+back.
 
 **Best effort by construction.** Autologon does not verify the credentials it is given, and Exchange
 ActiveSync password policies make Windows ignore the configuration altogether. If the logon does not
@@ -85,14 +94,16 @@ the two happened.
 
 ## The name and the identifier
 
-The rename comes **after** the automatic logon is switched off: the stored automatic logon carries the
-machine name as it was when it was configured, and a machine that signs itself in right after a rename
-can stop at the logon screen. The operator signs in once after that restart — the same visit in which
-they change the `itadmin` password by hand — and the last step runs then.
+The rename takes effect at the restart it asks for, and a stored automatic logon carries a machine name
+with it. `set-autologon.ps1` therefore writes the name the machine will have **after** the next restart,
+read from `HKLM\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName`; with no rename pending
+that is the name it already has. So the machine signs itself in under its new name and the last three
+steps run unwatched.
 
-The identifier is computed after that restart, on the machine as it will be delivered. It does not
+The identifier is taken after that last restart, on the machine as it will be delivered. It does not
 depend on the name: `hid-generator.ps1` hashes the BIOS serial, the processor id, the MAC addresses of
-the physical adapters and the serial numbers of the memory modules and the disks.
+the physical adapters and the serial numbers of the memory modules and the disks. What matters is that
+it is taken at the end, not that it follows the rename.
 
 ## Taking VirtIO out means two things
 
@@ -106,10 +117,10 @@ candidate — and **never one a present device is running on**: the inf each dev
 the device, and a package on that list is named and left alone, which keeps a machine still running on
 the Proxmox image standing. No `/force`, so a package pnputil refuses to remove stays.
 
-## The three sub commands
+## The sub commands
 
-`virtio`, `gpu`, `restart` and `autologon` are steps of the chain that are not a `cats` verb of their
-own, so they are sub commands of this recipe: a chain is made of things that can be typed after `cats` and picked up
+`virtio`, `gpu`, `restart`, `background` and `autologon` are steps of the chain that are not a `cats`
+verb of their own, so they are sub commands of this recipe: a chain is made of things that can be typed after `cats` and picked up
 again after a restart. Any of them can be run alone.
 
 `restart` is a step whose whole work is to end the run: it calls `cats-resume request`, which writes the
@@ -123,9 +134,10 @@ cats clean Cats.Wildcat       :: the same thing
 cats clean Wildcat virtio     :: the VirtIO removal alone
 cats clean Wildcat gpu        :: the Intel and NVIDIA detection alone
 cats clean Wildcat restart    :: ask for a restart and nothing else
+cats clean Wildcat background :: apply the wallpaper and nothing else
 cats clean Wildcat autologon on   :: switch the automatic logon on, for itadmin
 cats clean Wildcat autologon off  :: and off again
 ```
 
-Run it from an **elevated** prompt, and sign in as an administrator after each restart: the task that
-resumes the chain runs for the `Administrators` group.
+Run it from an **elevated** prompt. Nothing else is asked of the operator: the machine signs itself in
+after each restart and the task that resumes the chain runs for the `Administrators` group.
