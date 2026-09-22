@@ -3,20 +3,33 @@
 ```
 cats install Drivers
 cats install Drivers check
+
+cats prepare Drivers
+cats prepare Drivers check
+cats prepare Drivers all
+cats prepare Drivers force
+cats prepare Drivers noinstall
+cats prepare Drivers model <sku>
+cats prepare Drivers max <mb>
+cats prepare Drivers infpack
+cats prepare Drivers noinfpack
 ```
 
-Installs the drivers this machine is actually missing, out of the packages kept in
-`C:\Admin\Drivers`. It asks two questions before it installs anything — does any device still need a
+`cats install Drivers` installs the drivers this machine is actually missing, out of the packages kept
+in `C:\Admin\Drivers`. It asks two questions before it installs anything — does any device still need a
 driver, and is there something in the local library that fits *that* device — and installs only what
 answers both. A package that fits no device of this machine is left where it is.
 
-`check` does the two questions and stops: nothing is installed, and the report is the same.
+`cats prepare Drivers` fills that library first, on an ASUS NUC: it reads the board model out of
+SMBIOS, asks the ASUS catalogue what it has for that model, takes what this machine is missing, unpacks
+it under `C:\Admin\Drivers\ASUS` and then offers to run the install above — because on a machine in
+posa that is always what comes next. The offer defaults to yes after thirty seconds, so a chain nobody
+is watching is not left waiting for a key.
 
-A driver that asks for a restart before it is fully in charge does not restart the machine here:
-[`cats resume`](cats-resume) is told that a restart is needed, and the chain this recipe is part of
-orders it once it has written down what is left. Run by hand, outside a chain, nothing restarts.
+`check` does the questions and stops: on `install` nothing is installed, on `prepare` nothing is
+downloaded, and the report is the same.
 
-## How it decides
+## How install decides
 
 **What needs a driver comes from Windows, not from a hardware list.** Every device that is present and
 whose status is not `OK` is read, and its problem code decides: code `28`, the device with no driver
@@ -26,45 +39,136 @@ counted and named, not treated as work.
 
 **What fits comes from the `.inf` files.** Every `.inf` under `C:\Admin\Drivers`, subfolders included,
 is read and the hardware ids written in it are pulled out. An inf is relevant when one of its ids
-matches an id of a device that needs one, the way Windows itself ranks them: the same id, or one of
-the two cut short at a field boundary, so a package written for `PCI\VEN_8086&DEV_A0F0` serves a
-device enumerating as `PCI\VEN_8086&DEV_A0F0&SUBSYS_89C61028&REV_11`.
+matches an id of a device that needs one, the way Windows itself ranks them: the same id, or one of the
+two cut short at a field boundary, so a package written for `PCI\VEN_8086&DEV_A0F0` serves a device
+enumerating as `PCI\VEN_8086&DEV_A0F0&SUBSYS_89C61028&REV_11`.
 
-The ids are read out of the whole file rather than by walking `[Manufacturer]` into its model
-sections. The question asked is «does this package know about this device», not «which install
-section would Windows pick» — that second one is pnputil's job, and pnputil is what installs.
+**The ids that name only a vendor are not part of that question.** A device does not enumerate with the
+id of its part alone: the bus driver hangs a ladder of compatible ids under it, and the last rung of the
+PCI one is the vendor by itself. `PCI\VEN_8086` sits on every Intel device of the board, and every inf
+that names any Intel part begins with those same twelve characters — so an id that stops at the vendor
+matches everything and says nothing. Measured 2026-09-21 on a NUC15CRBC5: with those ids in the match,
+442 of the 477 infs in the library were reported as fitting the same four devices, and `pnputil` was
+handed every one of them.
 
-Installation is `pnputil /add-driver <inf> /install`, one call per relevant package. The device state
-is read back afterwards, so the console says how many of the devices are working now.
+**A package for another architecture is left alone.** `[Manufacturer]` is where an inf says what it can
+be installed on, and one that decorates its model sections with `NTx86` alone has nothing to do here.
+Without that test the x86 copy of the Intel chipset pack was staged on an x64 board.
+
+The ids are read out of the whole file rather than by walking `[Manufacturer]` into its model sections.
+The question asked is «does this package know about this device», not «which install section would
+Windows pick» — that second one is pnputil's job, and pnputil is what installs.
+
+Installation is `pnputil /add-driver <inf> /install`, one call per relevant package. The device state is
+read back afterwards, so the console says how many of the devices are working now — not how many
+packages were handed over.
+
+**A package signed with an expired certificate is stepped over.** `pnputil` answers `0x800B0101` and
+Windows will not stage it, whatever this recipe does: the only way in would be to turn the signature
+enforcement of the machine off, which is not something a posa does. It is named on the console and the
+run goes on. The three that met it on 2026-09-21 were an Intel DTT user interface marked
+*DO NOT DISTRIBUTE* and two copies of a Wi-Fi special config that disables 802.11be — not a driver for
+any device on the board.
+
+## How prepare decides
+
+**The model is the board, as SMBIOS spells it.** `Win32_BaseBoard.Product` is the key the catalogue
+answers to — verified 2026-09-21: a NUC15CRBC5 answers to exactly that string, not shortened and not
+translated into the kit name, because the kit is a *different* catalogue. `model <sku>` overrides it for
+a board the catalogue lists under another name.
+
+**What to fetch is narrowed by what is broken, and widened when the machine cannot say.** A device
+Windows reports as `ERROR` or `UNKNOWN` is a candidate and its PnP class picks the catalogue groups
+worth fetching; a device with no class at all — which is what an unknown device usually is — widens the
+fetch to every driver group instead of narrowing it. The test is deliberately wider than the one
+`install` uses: a false positive here costs a download, a false positive there would install a driver at
+a device that did not ask for one.
+
+**Then the library is read back, and that is what decides whether anything is still missing.** The same
+matcher the install uses answers a second question: is every device claimed by something now? A device
+that nothing claims is the sign that the single packages of this catalogue do not hold its driver.
+
+### The family INF pack
+
+Next to the single packages, the catalogue of a model holds one archive of over a gigabyte with the
+drivers of a whole NUC family in it. It is not fetched with the rest — a posa does not wait for that by
+accident — but it is not optional either when it is the only thing that holds the driver of a device on
+this board. So when the check above finds a device nothing claims, the pack is fetched, and the size
+ceiling does not apply to it: at that point the gigabyte is not an accident, it is the answer.
+
+`infpack` takes it straight away, `noinfpack` refuses it whatever is missing, for a posa on a line that
+cannot afford it.
+
+This is not a nicety. Measured 2026-09-21 on a NUC15CRBC5: that model's catalogue has **no Audio group
+at all**, and the driver of its multimedia audio controller — Intel Smart Sound Technology — exists
+there only inside `NUC15CR_RPL-R_Driver_INF_Pack_ww45-2025`, together with Intel RST, the I226 network
+adapter and CSME. Without the fallback the machine ends its posa without audio, and the console says
+every package was installed.
+
+## The restart
+
+A driver that asks for a restart before it is fully in charge does not restart the machine here:
+[`cats resume`](cats-resume) is told that a restart is needed **and that this step has to run once
+more**, and the chain this recipe is part of orders the restart once it has written down what is left.
+Run by hand, outside a chain, nothing restarts and the machine is left for the operator.
+
+The second pass is not a formality. `pnputil` asks for the restart on the chipset packages; the
+extension infs — `DmaSecExtension`, `dtt_ext`, `PieExtension` — sit on top of a base driver and take
+effect at the re-enumeration; and SerialIO and SMBus are *buses*, so once they are in charge they expose
+child devices that did not exist before. What the machine is missing after the restart is not
+necessarily a shorter list than before it.
+
+**The restart is asked for even when a package failed to install**, because a restart pending is not a
+verdict on the run, it says the run is not over. Until 2026-09-21 the failure was read first, and three
+packages signed with an expired certificate were enough to swallow the restart request and end the chain
+with five devices of six working.
 
 ## The folder
 
 `C:\Admin\Drivers` is the same folder the other driver recipes already write into:
 [HPSA9](Recipe-HPSA9) leaves its SoftPaq in `C:\Admin\Drivers\HP`, [Nvidia](Recipe-Nvidia) its package
-in `C:\Admin\Drivers\Nvidia`, and an operator adds whatever the machine needs — a vendor driver pack
-unzipped there is enough, no layout is imposed.
+in `C:\Admin\Drivers\Nvidia`, `cats prepare Drivers` its packages in `C:\Admin\Drivers\ASUS`, and an
+operator adds whatever the machine needs — a vendor driver pack unzipped there is enough, no layout is
+imposed.
 
-**Only `.inf` packages can be installed unattended.** A vendor `.exe`, `.msi` or still-zipped archive
-is named on the console when nothing else fits, because that is a package somebody has to run by
-hand; the recipe never launches it.
+**Only `.inf` packages can be installed unattended.** A vendor `.exe`, `.msi` or still-zipped archive is
+named on the console when nothing else fits, because that is a package somebody has to run by hand; the
+recipe never launches it.
 
 ## Exit codes
 
+`cats install Drivers`:
+
 | Code | Meaning |
 |---|---|
-| `0` | At least one driver was installed — with `check`, at least one relevant package is available |
+| `0` | A driver was installed and every device that needed one works now |
 | `1` | Every device already has a working driver; nothing to do |
 | `2` | An installation failed, or the prompt was not elevated; the console names it |
-| `3` | A device needs a driver and the library has nothing that fits it — fetch the package |
+| `3` | A device is still without a driver and the library has nothing that fits it — fetch the package |
 
-`3` is the one that asks for an operator: the machine is incomplete and the answer is not on it.
+`3` is the one that asks for an operator: the machine is incomplete and the answer is not on it. With
+`check` it is also the answer when a device has nothing here that claims it.
+
+`cats prepare Drivers`:
+
+| Code | Meaning |
+|---|---|
+| `0` | At least one package was added to the library |
+| `1` | There was nothing to add: no device needs a driver, or the library already has it |
+| `2` | A download, a hash or an unpacking failed; the console names it |
+| `3` | This is not an ASUS board, or the catalogue has no entry for the model |
+
+A device left unclaimed after the whole of `prepare` is named on the console but does not change the
+code: what was asked for there was to fill the library, and `cats install Drivers` is the step that
+reports a device without a driver.
 
 An elevated prompt is required to install: `pnputil` writes to the machine driver store. `check` reads
-only, and a restart may be needed before a freshly installed driver is fully in charge — the recipe
-says so when `pnputil` reports it.
+only.
 
 ## Implementation
 
-`ps\driver-scan.ps1` — see [PowerShell helpers](PowerShell-Helpers). The recipe is a thin wrapper: the
-device enumeration, the inf reading and `pnputil` live in PowerShell, where none of it has to be
-quoted twice. Windows 10 1607 or later, for `pnputil /install`.
+`ps\driver-scan.ps1`, `ps\asus-driver-fetch.ps1` and the library they share, `ps\lib-driver-ids.ps1` —
+see [PowerShell helpers](PowerShell-Helpers). The recipe is a thin wrapper: the device enumeration, the
+inf reading, the catalogue and `pnputil` live in PowerShell, where none of it has to be quoted twice.
+Windows 10 1607 or later, for `pnputil /install`; unpacking uses `tar.exe`, in Windows since 10 1803,
+because it is the only one of the three ways that survives a path longer than 260 characters.

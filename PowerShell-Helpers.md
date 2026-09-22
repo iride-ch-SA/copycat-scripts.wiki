@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The fourteen scripts in `C:\Admin\Scripts\ps\`, plus one library they share (`lib-account.ps1`, below). They are always called by a recipe with
+The sixteen scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -360,18 +360,99 @@ Finds the devices this machine has no working driver for, finds the driver packa
 
 What needs a driver is read from Windows — a present device whose status is not `OK`, with a problem
 code a driver can answer, `28` first among them — rather than from any hardware list; the codes that
-mean disabled, unplugged or awaiting a restart are counted and named instead. What fits is read out of
-the `.inf` files themselves: the hardware ids are pulled from the file and matched against the device
-ids at field boundaries, so a package written for `PCI\VEN_8086&DEV_A0F0` serves a device that
-enumerates with a `SUBSYS` and a `REV` after it.
+mean disabled, unplugged or awaiting a restart are counted and named instead. What fits is decided by
+[`lib-driver-ids.ps1`](#lib-driver-idsps1), shared with `asus-driver-fetch.ps1` so that the fetch and
+the install agree on the word *fits*.
 
-Exits `0` when a driver was installed (or, with `-Check`, is available), `1` when every device is
-already working, `2` on a failure or an unelevated prompt, `3` when a device needs a driver the
-library does not have — the one case that needs a person — and `4` when a driver was installed and
-`pnputil` asked for a restart before it is fully in charge. `4` is `0` with a restart pending, not a
-failure: it is what lets the caller chain the restart instead of leaving it to whoever reads the
-console. The device state is read back after
-installing, so the last line is how many devices work now, not how many packages were handed over.
+**A package for another architecture is left alone.** `[Manufacturer]` says what an inf can be
+installed on, and an inf that decorates its model sections with `NTx86` alone has nothing to do on an
+x64 machine. Without that test the x86 copy of the Intel chipset pack was handed to `pnputil` on an
+x64 board, three times over, on 2026-09-21.
+
+**A package signed with an expired certificate is stepped over, not failed.** `pnputil` answers
+`0x800B0101` and Windows will not stage it whatever this script does — the only way in would be to
+turn the machine's signature enforcement off. It is named on the console and the run goes on.
+
+Exits `0` when a driver was installed and every device that needed one works now, `1` when every
+device is already working, `2` on a failure or an unelevated prompt, `3` when a device is still
+without a driver — the one case that needs a person — and `4` when a driver was installed and
+`pnputil` asked for a restart before it is fully in charge.
+
+**`4` is asked before `2` and `3`.** A restart pending is not a verdict on the run, it says the run is
+not over: what is still unclaimed cannot be counted while a chipset package waits for a restart to
+take charge. Until 2026-09-21 the failure was read first, and three packages signed with an expired
+certificate — none of them a driver for any device of the machine — were enough to swallow the restart
+request and end the chain with five devices of six working.
+
+The device state is read back after installing, so the last line is how many devices work now, not how
+many packages were handed over.
+
+## asus-driver-fetch.ps1
+
+```
+asus-driver-fetch.ps1 [-Path <folder>] [-Model <sku>] [-OsId <n>] [-MaxSizeMB <n>]
+                      [-InfPack] [-NoInfPack] [-All] [-Check] [-Force]
+```
+
+Fills the driver library of an ASUS NUC from the ASUS download catalogue, so that `driver-scan.ps1`
+has something to match the devices against. Used by [`cats prepare Drivers`](Recipe-Drivers).
+
+The model is `Win32_BaseBoard.Product` as it stands — verified 2026-09-21, a NUC15CRBC5 answers to
+exactly that string and not to the kit name, which is a different catalogue. The endpoint is
+`product.asmx/GetPDDrivers`, undocumented by ASUS, credential-free, and it answers a model it does not
+know with a null result rather than an error. Every package is verified against the sha256 the
+catalogue publishes, unpacked under `<Path>\ASUS\<package>`, and marked with a `.asus-source.txt`
+that holds title, url and hash so the next run does not pull 900 MB down again.
+
+**Unpacking goes through `tar.exe`**, bsdtar, in Windows since 10 1803. It is the only one of the
+three ways that survives a path longer than 260 characters: the Intel DTT package holds a release note
+whose path under `C:\Admin\Drivers` is 270 characters long, and both .NET calls stopped on it on
+2026-09-21 with *could not find a part of the path*, leaving the package half unpacked — the kind of
+failure that ends with an `.inf` that is simply not there.
+
+**The family INF pack is the fallback, not an option to remember.** After the single packages are
+unpacked the library is read back with the same matcher `cats install Drivers` uses, and a device that
+*nothing* claims sends the fetch after the family pack — size ceiling or not, because at that point
+the gigabyte is not an accident, it is the answer. `-NoInfPack` refuses it, `-InfPack` takes it
+straight away. Measured 2026-09-21: the catalogue of a NUC15CRBC5 has **no Audio group at all**, and
+the driver of its multimedia audio controller — Intel Smart Sound Technology — exists in that
+catalogue only inside `NUC15CR_RPL-R_Driver_INF_Pack_ww45-2025`, next to Intel RST, the I226 network
+adapter and CSME. Without the fallback the machine ends a posa without audio and with a console saying
+every package was installed.
+
+Exits `0` when at least one package was added, `1` when there was nothing to add, `2` on a failure and
+`3` when this is not an ASUS board or the catalogue has no entry for the model. A device left
+unclaimed after all of it is named on the console but does not change the code: what was asked for
+here was to fill the library.
+
+## lib-driver-ids.ps1
+
+Not a script to run: a **library**, dot-sourced by the two driver scripts, holding the one question
+both of them have to answer the same way — does this package know about this device?
+
+```powershell
+. (Join-Path $PSScriptRoot 'lib-driver-ids.ps1')
+```
+
+| Function | Question it answers |
+|---|---|
+| `Get-DeviceIds <instanceId>` | The ids a device enumerates with, hardware and compatible, with the ones naming only a vendor or only a device class dropped |
+| `Get-InfFacts <file>` | The hardware ids an `.inf` claims and the architectures it has `[Manufacturer]` sections for, in one pass over the file |
+| `Test-IdMatch <deviceId> <infId>` | Do the two name the same part — the same id, or one of them cut short at a field boundary |
+| `Test-InfFitsArchitecture <facts> <arch>` | Has this inf anything to install on this machine's architecture |
+| `Get-DriverMatches -Path -Devices -Architecture` | The above over a whole library: which package fits which device, and **which device nothing fits** |
+
+**The generic ids are the reason this exists.** A device does not enumerate with the id of its part
+alone: the bus driver hangs a ladder of compatible ids under it, and the last rung of the PCI one is
+the vendor by itself. `PCI\VEN_8086` sits on every Intel device of the board and every inf that names
+any Intel part starts with those same twelve characters — so an id that stops at the vendor matches
+everything and says nothing. Measured 2026-09-21 on a NUC15CRBC5: with those ids kept in the match,
+442 of the 477 infs in the library were reported as fitting the same four devices, and `pnputil` was
+handed every one of them.
+
+The second answer, `Uncovered`, is what `asus-driver-fetch.ps1` needs and what a matcher living in
+`driver-scan.ps1` alone could not give it: a device nothing claims is the signal that the catalogue
+still owes this machine a package.
 
 ## windows-update.ps1
 
