@@ -14,12 +14,20 @@ exists as a script.
 
 ## cats prepare Machine
 
-Builds a random name — `PC-` followed by 9 characters drawn from `A-Z0-9` — and applies it with
-`Rename-Computer -Restart`.
+Builds a random name — `PC-` followed by 9 characters drawn from `A-Z0-9` — and writes it with
+`Rename-Computer`. **The name takes effect at the next restart, and the restart is asked for, not
+ordered.**
 
-**The machine reboots immediately, with no confirmation.** `cats-prepare.bat` iterates over every
-parameter it is given, so anything typed after `Machine` on the same line never runs: give this recipe
-a line of its own. Use it on a freshly deployed Wild Cat, before joining it to a domain or a tenant.
+Until 2026-09-22 this used `Rename-Computer -Restart` and rebooted on the spot, which took away two
+things: whatever was typed after `Machine` on the same line, since `cats-prepare.bat` iterates over
+every parameter it is given, and any chain this step belonged to — [`cats resume`](cats-resume)
+registers the task that picks a chain up **only when it is the one ordering the restart**, so a step
+that reboots by itself leaves the chain on disk with nothing coming back for it. It now asks the way
+every other step of this repository asks, and it is therefore a step
+[`cats clean Wildcat`](Recipe-Cats.Wildcat) can carry. Typed by hand, outside a chain, nothing
+restarts: the name is pending and the console says so.
+
+Use it on a freshly deployed Wild Cat, before joining it to a domain or a tenant.
 
 The name is not chosen: there is no parameter for one. Rename the machine by hand where the name has to
 mean something.

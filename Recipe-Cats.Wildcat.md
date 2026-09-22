@@ -29,7 +29,9 @@ administrator signs in again.
 | 9 | `cats install Drivers` | What that enumeration brought up |
 | 10 | `cats update Windows` | Everything else, run again after each restart until nothing is left |
 | 11 | `cats install Drivers` | Once more: Windows Update installs drivers of its own and brings devices up with them, and a pass with nothing to do says so and costs one enumeration |
-| 12 | `cats clean Wildcat autologon off` | Last, and the machine must not leave without it |
+| 12 | `cats clean Wildcat autologon off` | From here on the machine asks for a sign-in again |
+| 13 | `cats prepare Machine` | The random name, which takes effect at the restart it asks for |
+| 14 | `cats create Machine` | The hardware identifier, written on the machine as it will be delivered |
 
 **The order is the point.** Removing the VirtIO drivers before the real ones are installed leaves a
 machine without a network or a disk driver, and every step from 3 on needs the network that step 2 is
@@ -88,6 +90,22 @@ ActiveSync password policies make Windows ignore the configuration altogether. I
 happen, nothing is lost: the chain waits for an administrator to sign in, exactly as it did before this
 step existed. The helper always reads the registry back after enabling, so the console says which of
 the two happened.
+
+## Why the name and the identifier are last, and in that order
+
+**The rename wants a restart, and it comes after the automatic logon is off.** Not for tidiness: the
+stored automatic logon carries the machine name as it was when it was configured, and a machine that
+auto-signs-in right after its name changed underneath it is a machine that may sit at the logon screen
+instead. With the automatic logon already off, the question does not arise. The operator signs in once
+after that restart — the same visit in which they change the `itadmin` password by hand — and the last
+step runs then.
+
+**The identifier is computed last because that is when the machine is finished**, not because it
+depends on the name: `hid-generator.ps1` hashes the BIOS serial, the processor id, the MAC addresses of
+the physical adapters and the serial numbers of the memory modules and the disks, and **the machine
+name is not among them**. `cats create Machine` before or after `cats prepare Machine` would produce
+the same identifier. What is of substance is that it comes after the last restart, on the hardware as
+it will be delivered.
 
 ## Taking VirtIO out means two things
 
