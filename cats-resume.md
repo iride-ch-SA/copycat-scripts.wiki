@@ -57,6 +57,10 @@ how [`cats update Windows`](cats-update) keeps going until a pass finds nothing 
 [`cats install Drivers`](Recipe-Drivers) counts the devices still missing a driver only once the ones
 just installed are in charge.
 
+Without `again` the step is done and only the restart is owed: that is
+[`cats clean win-updates`](cats-clean), which empties the folder the Windows Update store is built
+again from at the next start.
+
 `request` writes `C:\Admin\Others\resume.reboot` and returns. The restart is ordered by the runner, not
 by the step: a recipe run by hand, outside a chain, leaves the flag behind and nothing restarts.
 

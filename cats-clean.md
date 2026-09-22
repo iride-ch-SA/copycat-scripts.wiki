@@ -11,6 +11,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | Recipe | Effect |
 |---|---|
 | [Cats.Wildcat](Recipe-Cats.Wildcat) | `cats clean Wildcat` — the whole post-deploy chain of a machine imaged from a Copy Cat template, restarts included |
+| [Machine](Recipe-Machine) | `cats clean Machine` — the whole maintenance series of the machine itself: `disks`, `tmp`, `win-updates`, `sfc`, `dism-online`, the restart in the middle included |
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | `cats clean Microsoft.Teams` — removes every Teams on the machine, for every user |
 | [User](Recipe-User) | `cats clean User <name> [ask\|random]` — new password, account enabled, no expiry |
 
@@ -23,11 +24,16 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | `sfc` | `sfc /scannow` |
 | `dism-online` | `DISM /Online` component store: `/AnalyzeComponentStore`, then `/StartComponentCleanup /ResetBase`, then `/RestoreHealth` |
 | `network` | `ipconfig /release` + `/renew`, `/flushdns`, then every connection profile set to **Private** |
-| `win-updates` | Stops `wuauserv` and `bits`, empties `%windir%\SoftwareDistribution`, restarts them — **then reboots** |
+| `win-updates` | Stops `wuauserv` and `bits`, empties `%windir%\SoftwareDistribution`, restarts them — **a restart is needed afterwards**, and it is asked for, not ordered |
 | `itadmin` | New password for the `itadmin` account, via the `User` recipe |
 
-**`cats clean win-updates` reboots the machine.** It pauses for a key press first, so it is not
-unattended, but the reboot is unconditional afterwards.
+**`cats clean win-updates` needs a restart, and no longer orders one itself.** The Windows Update
+store is built again at the next start, so the machine has to be restarted before it is used. Inside
+a chain — `cats clean Machine` is one — the restart is ordered by [`cats resume`](cats-resume) once
+it has written down what is left to do, and the series carries on by itself afterwards. Typed by
+hand, outside a chain, nothing restarts: restart it yourself. Until 2026-09-22 this shortcut paused
+for a key press and then rebooted unconditionally, which took away both what followed on the command
+line and any chain it was part of.
 
 **`cats clean dism-online` runs `/ResetBase`**, which discards superseded component versions: installed
 updates can no longer be uninstalled after it. That is intended on a template, not always on a
@@ -63,6 +69,7 @@ cats clean tmp list           :: what it would free, nothing removed
 cats clean sfc
 cats clean network
 cats clean Wildcat            :: the post-deploy chain, restarts included
+cats clean Machine            :: disks, tmp, win-updates, sfc, dism-online, restart included
 ```
 
 `cats clean itadmin` is a guarded shortcut: it is skipped when the first parameter of the command was

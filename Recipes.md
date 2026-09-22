@@ -19,7 +19,7 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Google.GWSMO](Recipe-Google.GWSMO) | yes | – | – | – | – | – |
 | [HPSA9](Recipe-HPSA9) | yes | – | – | – | – | – |
 | [LibreOffice](Recipe-LibreOffice) | yes | – | – | – | – | – |
-| [Machine](Recipe-Machine) | – | – | yes | yes | – | – |
+| [Machine](Recipe-Machine) | – | – | yes | yes | – | yes |
 | [Microsoft.Office](Recipe-Microsoft.Office) | yes | yes | – | – | – | – |
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | – | – | – | – | – | yes |
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – | – |
