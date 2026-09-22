@@ -60,7 +60,8 @@ Machine-specific steps — `cats install Microsoft.Office`, `cats install HPSA9`
 `cats prepare Machine` reboots the machine as soon as the name is written, so it goes last.
 
 For sealing a template rather than finishing a machine, see [Deployment scripts](Scripts-Deployment):
-`rm-winget-source.bat` **then** `sysprep.bat`, with no reboot in between.
+[`cats clean tmp`](cats-clean) and `rm-winget-source.bat` **then** `sysprep.bat`, with no reboot in
+between.
 
 ## Keeping a machine up to date
 

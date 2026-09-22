@@ -420,6 +420,12 @@ catalogue only inside `NUC15CR_RPL-R_Driver_INF_Pack_ww45-2025`, next to Intel R
 adapter and CSME. Without the fallback the machine ends a posa without audio and with a console saying
 every package was installed.
 
+**The size ceiling is applied to the size the server reports.** The catalogue figure can be wrong by
+three orders of magnitude — `Intel Graphics V101.5972` is published as 1.99 MB and is 1 011 MB on the
+wire — so each package under the published ceiling is asked for its real `Content-Length` with a `HEAD`
+before it is taken; a figure that disagrees is printed as both, and a package that is really over the
+ceiling is left out like any other.
+
 Exits `0` when at least one package was added, `1` when there was nothing to add, `2` on a failure and
 `3` when this is not an ASUS board or the catalogue has no entry for the model. A device left
 unclaimed after all of it is named on the console but does not change the code: what was asked for
@@ -440,7 +446,8 @@ both of them have to answer the same way — does this package know about this d
 | `Get-InfFacts <file>` | The hardware ids an `.inf` claims and the architectures it has `[Manufacturer]` sections for, in one pass over the file |
 | `Test-IdMatch <deviceId> <infId>` | Do the two name the same part — the same id, or one of them cut short at a field boundary |
 | `Test-InfFitsArchitecture <facts> <arch>` | Has this inf anything to install on this machine's architecture |
-| `Get-DriverMatches -Path -Devices -Architecture` | The above over a whole library: which package fits which device, and **which device nothing fits** |
+| `Test-InfIsExtension <text>` | Is this an extension inf — `Class=Extension`, its own `ClassGuid`, an `ExtensionId` — that is, settings on top of a driver rather than one |
+| `Get-DriverMatches -Path -Devices -Architecture` | The above over a whole library: which package fits which device, **which device nothing can serve**, and which is claimed by an extension alone, which comes to the same thing |
 
 **The generic ids are the reason this exists.** A device does not enumerate with the id of its part
 alone: the bus driver hangs a ladder of compatible ids under it, and the last rung of the PCI one is
@@ -449,6 +456,14 @@ any Intel part starts with those same twelve characters — so an id that stops 
 everything and says nothing. Measured 2026-09-21 on a NUC15CRBC5: with those ids kept in the match,
 442 of the 477 infs in the library were reported as fitting the same four devices, and `pnputil` was
 handed every one of them.
+
+**An extension is not a driver, and this is where that is decided.** An extension inf supplements the
+package that installs the device and has nothing of its own to install; Windows stages it and even
+reports it as updated on the device, which reads exactly like success. `HdBusExt.inf` of the Intel
+graphics package claims `PCI\VEN_8086&DEV_51CA` — the multimedia audio controller of a NUC15CRBC5 —
+and on 2026-09-22 it was the only thing in that machine's library claiming it: the device stayed at
+problem 28 and the fetch stopped, satisfied. An extension therefore counts in `Relevant`, flagged, and
+never in the coverage.
 
 The second answer, `Uncovered`, is what `asus-driver-fetch.ps1` needs and what a matcher living in
 `driver-scan.ps1` alone could not give it: a device nothing claims is the signal that the catalogue
@@ -475,3 +490,23 @@ is read from the three places Windows records one — the servicing stack key, t
 `PendingFileRenameOperations` — because none of them is the one the others are.
 
 `-check` reports and installs nothing.
+
+## clean-temp.ps1
+
+Clears the logs and the temporary files of the machine, and reports how much it freed. Used by
+[`cats clean tmp`](cats-clean), which is where the list of what goes and what stays is described.
+Written for what comes before a `sysprep`.
+
+`-List` says what would go and how much it is worth without removing anything. `-KeepPath <folder>`
+is the one tree that must survive: the shadow copy the calling run reads its `.bat` files from lives
+under the temporary folder, so a plain sweep would delete the code that is running — an ancestor of
+that path is protected too. `-WindowsDir`, `-UsersDir` and `-SystemDrive` exist so the sweep can be
+run against a tree that is not a real Windows installation, which is the only way this file can be
+proved from somewhere that is not Windows; passing `-WindowsDir` also turns off the machine-wide
+steps (elevation check, event logs, recycle bin).
+
+Exits `0` when something was cleared, `1` when there was nothing to clear and `2` when it cannot
+work — no elevation, or not one of the folders it clears exists. A file in use is not a failure: it
+is left in place and counted in a warning. A path longer than `MAX_PATH` stops the .NET call and not
+the shell, so a removal that fails that way is retried through `cmd` with the `\\?\` prefix before
+the item is given up on.

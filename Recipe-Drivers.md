@@ -51,6 +51,16 @@ matches everything and says nothing. Measured 2026-09-21 on a NUC15CRBC5: with t
 442 of the 477 infs in the library were reported as fitting the same four devices, and `pnputil` was
 handed every one of them.
 
+**An extension package claims a device without being able to serve it.** An `.inf` with
+`Class=Extension` — its own `ClassGuid`, an `ExtensionId` — adds settings on top of the package that
+installs the driver, and has no driver of its own to give. It is installed when it matches, and it
+never counts as covering anything. Measured 2026-09-22 on a NUC15CRBC5: `HdBusExt.inf` of the Intel
+graphics package claims `PCI\VEN_8086&DEV_51CA`, which is that board's multimedia audio controller,
+and was the only thing in the library claiming it; `pnputil` staged it, reported *driver package
+updated on device, 0 added*, and the device stayed at problem 28 while `cats prepare Drivers` went
+home saying every device was claimed. The base driver of that part, `IntcAudioBus.inf`, was inside the
+family INF pack nobody had fetched — because the device counted as claimed.
+
 **A package for another architecture is left alone.** `[Manufacturer]` is where an inf says what it can
 be installed on, and one that decorates its model sections with `NTx86` alone has nothing to do here.
 Without that test the x86 copy of the Intel chipset pack was staged on an x64 board.
@@ -85,8 +95,17 @@ fetch to every driver group instead of narrowing it. The test is deliberately wi
 a device that did not ask for one.
 
 **Then the library is read back, and that is what decides whether anything is still missing.** The same
-matcher the install uses answers a second question: is every device claimed by something now? A device
-that nothing claims is the sign that the single packages of this catalogue do not hold its driver.
+matcher the install uses answers a second question: is every device served by something now? A device
+that nothing can serve is the sign that the single packages of this catalogue do not hold its driver —
+and an extension package claiming it does not make it served, see above.
+
+**The size ceiling is applied to what the server says, not to what the catalogue publishes.** The two
+are not always the same: `Intel Graphics V101.5972` is published as 1.99 MB and the server answers a
+`Content-Length` of 1 011 MB — a zip holding one nested zip with graphics 101.6452 inside, the same
+driver the 948 MB Arc package carries. A deployment fetched both, some two gigabytes announced as one,
+and the ceiling that exists to stop exactly that never saw them. Each package is now asked for its real
+size with a `HEAD` before it is taken, and a figure that disagrees with the catalogue is printed as
+both.
 
 ### The family INF pack
 

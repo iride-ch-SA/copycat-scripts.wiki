@@ -20,7 +20,9 @@ Generalises the installation and **shuts the machine down**. One line, no checks
 to happen before — `rm-winget-source.bat`, cleanup, the last updates — is the operator's
 responsibility. The answer file is [`config\autounattend.xml`](Configuration-Files).
 
-Sealing order: updates → `cats clean` as needed → `rm-winget-source.bat` → `sysprep.bat`, no reboot in
+Sealing order: updates → [`cats clean tmp`](cats-clean), which takes the logs and the temporary files
+of the template off so the image does not carry them into every machine deployed from it →
+`cats clean` anything else the case asks for → `rm-winget-source.bat` → `sysprep.bat`, no reboot in
 between.
 
 ## rename-pc.bat — removed

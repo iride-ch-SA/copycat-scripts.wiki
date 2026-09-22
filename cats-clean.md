@@ -19,6 +19,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | Shortcut | Effect |
 |---|---|
 | `disks` | `cleanmgr /sagerun:1` — the Disk Cleanup profile built by [`cats prepare Utils`](cats-prepare) |
+| `tmp` | Every log and every temporary file on the machine: `Windows\Temp` and the `Temp` of every profile, `Prefetch`, the Windows Update download cache, `Windows\Logs`, `System32\LogFiles`, `Panther` and `Sysprep\Panther`, the minidumps and `MEMORY.DMP`, the Windows Error Reporting queues, the crash dumps and `INetCache` of every profile, every event log, and the recycle bin. `cats clean tmp list` says what it would free and removes nothing |
 | `sfc` | `sfc /scannow` |
 | `dism-online` | `DISM /Online` component store: `/AnalyzeComponentStore`, then `/StartComponentCleanup /ResetBase`, then `/RestoreHealth` |
 | `network` | `ipconfig /release` + `/renew`, `/flushdns`, then every connection profile set to **Private** |
@@ -36,6 +37,19 @@ customer machine.
 network this weakens the firewall profile. It exists because a freshly deployed machine often lands in
 Public and then cannot be reached for support.
 
+**`cats clean tmp` is what a template gets before `sysprep`.** An image carries whatever is left in
+the temporary folders, in the event logs and in the crash dumps into every machine deployed from it,
+and none of it describes the machine that receives the image. It is safe on a customer machine too —
+what it clears is regenerated — but the event logs go with it, so it is not to be run on a machine
+whose logs are still wanted for a diagnosis.
+
+It leaves alone what is somebody else's work: `C:\Admin`, `Windows.old`, `$WinREAgent` and the
+component store, the last three being the work of `cats clean disks` and `cats clean dism-online`.
+The copy of `cats` this very run reads its `.bat` files from lives under the temporary folder —
+see [the shadow copy](The-shadow-copy) — and is passed to the helper as `-KeepPath` so that the sweep
+does not delete the code that is running. Files in use by a running program stay where they are and
+are counted in the report: a run after a restart takes them.
+
 ## Usage
 
 ```bat
@@ -44,6 +58,8 @@ cats clean itadmin ask          :: typed in instead of generated
 cats clean User mario random
 cats clean Microsoft.Teams   :: every Teams off the machine, for every user
 cats clean disks
+cats clean tmp                :: logs and temporaries out, before a sysprep
+cats clean tmp list           :: what it would free, nothing removed
 cats clean sfc
 cats clean network
 cats clean Wildcat            :: the post-deploy chain, restarts included
