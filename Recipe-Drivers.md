@@ -9,6 +9,7 @@ cats prepare Drivers check
 cats prepare Drivers all
 cats prepare Drivers force
 cats prepare Drivers noinstall
+cats prepare Drivers yes
 cats prepare Drivers model <sku>
 cats prepare Drivers max <mb>
 cats prepare Drivers infpack
@@ -19,6 +20,11 @@ cats prepare Drivers noinfpack
 in `C:\Admin\Drivers`. It asks two questions before it installs anything — does any device still need a
 driver, and is there something in the local library that fits *that* device — and installs only what
 answers both. A package that fits no device of this machine is left where it is.
+
+`yes` installs what was fetched without asking: the prompt between the two has a default and a
+thirty-second timeout, so a chain nobody is watching goes on by itself anyway — but thirty seconds of a
+deployment spent on a question nobody will answer is thirty seconds wasted, and the console reads as if
+it were waiting for somebody. In a chain the answer was decided when the chain was written.
 
 `cats prepare Drivers` fills that library first, on an ASUS NUC: it reads the board model out of
 SMBIOS, asks the ASUS catalogue what it has for that model, takes what this machine is missing, unpacks
@@ -141,6 +147,24 @@ there only inside `NUC15CR_RPL-R_Driver_INF_Pack_ww45-2025`, together with Intel
 adapter and CSME. Without the fallback the machine ends its posa without audio, and the console says
 every package was installed.
 
+## Several passes, not one
+
+**A driver in charge changes what the machine is.** A bus — SerialIO, SMBus, the audio controller,
+the CNVi radio — enumerates its children only once its own driver runs, so devices appear *during* the
+run that were not there when it started, and a scan that looks once never sees them. Measured
+2026-09-22 on a NUC15CRBC5: a run ended with *1 of 1 device(s) are working now*, and a Bluetooth device
+turned up afterwards whose driver was already in the library and had never been staged, because nothing
+had claimed it at the one moment the machine was looked at.
+
+So the recipe repeats: enumerate, match, install what has not been tried yet, and look again. It stops
+by itself as soon as a pass finds nothing new to install — normally the second one — and a device that
+turned up halfway through is named *appeared during this run*. The ceiling is four passes, and it only
+bounds a machine that would never settle; a package already handed to `pnputil` in the same run is
+never handed to it twice.
+
+The `.inf` files are read once and kept for the whole run, so the extra passes cost one device
+enumeration each, not another thousand file reads.
+
 ## The restart
 
 A driver that asks for a restart before it is fully in charge does not restart the machine here:
@@ -148,11 +172,12 @@ A driver that asks for a restart before it is fully in charge does not restart t
 more**, and the chain this recipe is part of orders the restart once it has written down what is left.
 Run by hand, outside a chain, nothing restarts and the machine is left for the operator.
 
-The second pass is not a formality. `pnputil` asks for the restart on the chipset packages; the
-extension infs — `DmaSecExtension`, `dtt_ext`, `PieExtension` — sit on top of a base driver and take
-effect at the re-enumeration; and SerialIO and SMBus are *buses*, so once they are in charge they expose
-child devices that did not exist before. What the machine is missing after the restart is not
-necessarily a shorter list than before it.
+The restart is a different matter from the passes above, and keeps its own path: what is waiting for a
+restart cannot be enumerated in this run at all, so the passes end there and the machine is handed to
+[`cats resume`](cats-resume), which restarts it and runs the recipe again. `pnputil` asks for the
+restart on the chipset packages; the extension infs — `DmaSecExtension`, `dtt_ext`, `PieExtension` —
+sit on top of a base driver and take effect at the re-enumeration. What the machine is missing after
+the restart is not necessarily a shorter list than before it.
 
 **The restart is asked for even when a package failed to install**, because a restart pending is not a
 verdict on the run, it says the run is not over. Until 2026-09-21 the failure was read first, and three

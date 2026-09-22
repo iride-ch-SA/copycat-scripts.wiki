@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The sixteen scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
+The seventeen scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -350,7 +350,7 @@ virtual-terminal mode off when they return.
 ## driver-scan.ps1
 
 ```
-driver-scan.ps1 [-Path <folder>] [-Check]
+driver-scan.ps1 [-Path <folder>] [-Check] [-Rounds <n>]
 ```
 
 Finds the devices this machine has no working driver for, finds the driver packages under `-Path`
@@ -363,6 +363,11 @@ code a driver can answer, `28` first among them — rather than from any hardwar
 mean disabled, unplugged or awaiting a restart are counted and named instead. What fits is decided by
 [`lib-driver-ids.ps1`](#lib-driver-idsps1), shared with `asus-driver-fetch.ps1` so that the fetch and
 the install agree on the word *fits*.
+
+**It looks more than once.** A bus driver in charge enumerates children that did not exist when the run
+started, so the scan repeats — enumerate, match, install what has not been tried — until a pass finds
+nothing new, with `-Rounds` (four) as a ceiling. A device that turns up halfway through is named as
+such. The `.inf` files are read once and kept, so a pass costs one enumeration.
 
 **A package for another architecture is left alone.** `[Manufacturer]` says what an inf can be
 installed on, and an inf that decorates its model sections with `NTx86` alone has nothing to do on an
@@ -470,6 +475,32 @@ never in the coverage.
 The second answer, `Uncovered`, is what `asus-driver-fetch.ps1` needs and what a matcher living in
 `driver-scan.ps1` alone could not give it: a device nothing claims is the signal that the catalogue
 still owes this machine a package.
+
+## remove-virtio.ps1
+
+```
+remove-virtio.ps1 [-Check] [-Provider <regex>]
+```
+
+Takes the VirtIO driver packages of a Proxmox image out of the machine driver store. Used by
+[`cats clean Wildcat virtio`](Recipe-Cats.Wildcat), which uninstalls the guest software with winget
+first: the two are different things, and uninstalling a program does not remove what `pnputil` staged.
+
+Candidates are the packages whose `ProviderName` matches `-Provider`, `red hat` by default. They are
+read with `Get-WindowsDriver -Online`, without `-All`, so the third-party store alone — an inbox driver
+is never a candidate — and through a **property** rather than console output, which keeps it working on
+a localised machine where `pnputil /enum-drivers` prints *Nome fornitore*.
+
+**A package a present device is running on is named and left alone.** The inf of each device is read
+from `DEVPKEY_Device_DriverInfPath`, so a machine still standing on VirtIO — imaged and not yet moved
+to real hardware — keeps what it is standing on; a package marked boot critical is left alone too. The
+removal is `pnputil /delete-driver` with **no** `/force`: pnputil refusing to remove a package in use is
+the last guard between a deployment and a machine that does not boot.
+
+Exits `0` when something was removed — with `-Check`, when something would be —, `1` when that provider
+has nothing in the store, `2` when the store could not be read, and `3` when every candidate was in use
+and none could be removed. Rolling back: the packages come from the virtio-win iso and are re-staged
+with `pnputil /add-driver`. Nothing here touches a device, only the store. Needs an elevated prompt.
 
 ## windows-update.ps1
 

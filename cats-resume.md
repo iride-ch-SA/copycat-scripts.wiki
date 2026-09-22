@@ -66,7 +66,10 @@ by the step: a recipe run by hand, outside a chain, leaves the flag behind and n
 
 ## The ceiling
 
-Eight restarts. Past that the chain stops, the marker is left where it is, the task is removed and the
+Twelve restarts, raised from eight on 2026-09-22 when `cats clean Wildcat` grew two restarts of its own
+— one so that the recipes it just pulled are the ones it goes on with, one so that the devices the new
+drivers brought up are enumerated — and a fresh image can want four or five for Windows Update alone.
+Past the ceiling the chain stops, the marker is left where it is, the task is removed and the
 console says what is still to do — a loop of restarts that does not converge is a real outcome with
 Windows Update, and restarting blindly is worse than stopping.
 
