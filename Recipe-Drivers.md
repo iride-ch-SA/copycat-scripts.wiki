@@ -53,19 +53,14 @@ enumerating as `PCI\VEN_8086&DEV_A0F0&SUBSYS_89C61028&REV_11`.
 id of its part alone: the bus driver hangs a ladder of compatible ids under it, and the last rung of the
 PCI one is the vendor by itself. `PCI\VEN_8086` sits on every Intel device of the board, and every inf
 that names any Intel part begins with those same twelve characters — so an id that stops at the vendor
-matches everything and says nothing. Measured 2026-09-21 on a NUC15CRBC5: with those ids in the match,
-442 of the 477 infs in the library were reported as fitting the same four devices, and `pnputil` was
-handed every one of them.
+matches everything and says nothing.
 
 **An extension package claims a device without being able to serve it.** An `.inf` with
 `Class=Extension` — its own `ClassGuid`, an `ExtensionId` — adds settings on top of the package that
 installs the driver, and has no driver of its own to give. It is installed when it matches, and it
-never counts as covering anything. Measured 2026-09-22 on a NUC15CRBC5: `HdBusExt.inf` of the Intel
-graphics package claims `PCI\VEN_8086&DEV_51CA`, which is that board's multimedia audio controller,
-and was the only thing in the library claiming it; `pnputil` staged it, reported *driver package
-updated on device, 0 added*, and the device stayed at problem 28 while `cats prepare Drivers` went
-home saying every device was claimed. The base driver of that part, `IntcAudioBus.inf`, was inside the
-family INF pack nobody had fetched — because the device counted as claimed.
+never counts as covering anything: `pnputil` stages it and reports *driver package updated on device,
+0 added*, which reads like success while the device stays at problem 28. A device claimed by an
+extension alone is reported as one nothing can serve, and is named as such on the console.
 
 **A package for another architecture is left alone.** `[Manufacturer]` is where an inf says what it can
 be installed on, and one that decorates its model sections with `NTx86` alone has nothing to do here.
@@ -82,23 +77,21 @@ packages were handed over.
 **A package signed with an expired certificate is stepped over.** `pnputil` answers `0x800B0101` and
 Windows will not stage it, whatever this recipe does: the only way in would be to turn the signature
 enforcement of the machine off, which is not something a posa does. It is named on the console and the
-run goes on. The three that met it on 2026-09-21 were an Intel DTT user interface marked
-*DO NOT DISTRIBUTE* and two copies of a Wi-Fi special config that disables 802.11be — not a driver for
-any device on the board.
+run goes on. Vendor packages carry such files — user interfaces and optional configurations, not
+drivers of any device — and they are not a reason to stop.
 
 ## How prepare decides
 
 **The model is the board, as SMBIOS spells it.** `Win32_BaseBoard.Product` is the key the catalogue
-answers to — verified 2026-09-21: a NUC15CRBC5 answers to exactly that string, not shortened and not
-translated into the kit name, because the kit is a *different* catalogue. `model <sku>` overrides it for
-a board the catalogue lists under another name.
+answers to, in full: not shortened, and not the kit name, which is a different catalogue.
+`model <sku>` overrides it for a board the catalogue lists under another name.
 
 **What to fetch is narrowed by what is broken, and widened when the machine cannot say.** A device
 Windows reports as `ERROR` or `UNKNOWN` is a candidate and its PnP class picks the catalogue groups
 worth fetching; a device with no class at all — which is what an unknown device usually is — widens the
-fetch to every driver group instead of narrowing it. The test is deliberately wider than the one
-`install` uses: a false positive here costs a download, a false positive there would install a driver at
-a device that did not ask for one.
+fetch to every driver group instead of narrowing it. The test is wider than the one `install` uses: a
+false positive here costs a download, a false positive there would install a driver at a device that
+did not ask for one.
 
 **Then the library is read back, and that is what decides whether anything is still missing.** The same
 matcher the install uses answers a second question: is every device served by something now? A device
@@ -117,53 +110,31 @@ both.
 ### The family INF pack
 
 Next to the single packages, the catalogue of a model holds one archive of over a gigabyte with the
-drivers of a whole NUC family in it. It is not fetched with the rest — a posa does not wait for that by
-accident — but it is not optional either when it is the only thing that holds the driver of a device on
-this board. So when the check above finds a device nothing claims, the pack is fetched, and the size
-ceiling does not apply to it: at that point the gigabyte is not an accident, it is the answer.
+drivers of a whole NUC family in it. It is not fetched with the rest. It **is** fetched, and without
+regard for the size ceiling, when the check above finds a device that nothing else in the library can
+serve.
 
-`infpack` takes the pack **instead of** the single packages, not on top of them: on this catalogue that
-is 1.11 GB against some 3.3 GB, and seven of the eleven single packages are the very version the pack
-already carries. It is the form for one download and no more. It is *not* the form for the most recent
-driver of every part, because neither side is a superset of the other — measured 2026-09-22 on a
-NUC15CRBC5:
+`infpack` takes the pack **instead of** the single packages, not on top of them: one download of over a
+gigabyte rather than a dozen. Use it when what matters is a single download.
 
-| Single package | In the pack | |
-|---|---|---|
-| SerialIO 30.100.2417.30, ITE 2.8.2, HIDEventFilter 2.2.2.10, DTT 9.0.11703, GNA 03.05.00.1578, Chipset 10.1.19913.8607, Bluetooth 23.160.0.9G | same version | 7 of 11 are redundant |
-| ASUS System Control Interface **3.1.43.0** | 3.1.36.0 | the single one is newer |
-| Intel Arc Graphics **32.0.101.6452** | 32.0.101.5972 | the single one is newer |
-| «Intel Graphics V101.5972», which holds **101.6452** | 101.5972 | the single one is newer |
-| Wi-Fi SBHWFW01258 **23.70.0.6G** | SBHWFW02365 **23.160.0.4G** | the **pack** is newer |
+The two are not interchangeable. Neither side is a superset of the other: some single packages are
+newer than the same driver inside the pack, some are older, and a catalogue can hold drivers — audio,
+storage, network — that exist **only** inside the pack. The plain run takes the single packages and
+falls back to the pack for a device nothing else can serve; `infpack` takes the pack alone.
 
-and SST audio, the I226 adapter, RST and CSME are in the pack and nowhere else in that catalogue.
-
-`noinfpack` refuses the pack whatever is missing, for a posa on a line that cannot afford it. Asked
-together, the refusal wins and the console says so.
-
-This is not a nicety. Measured 2026-09-21 on a NUC15CRBC5: that model's catalogue has **no Audio group
-at all**, and the driver of its multimedia audio controller — Intel Smart Sound Technology — exists
-there only inside `NUC15CR_RPL-R_Driver_INF_Pack_ww45-2025`, together with Intel RST, the I226 network
-adapter and CSME. Without the fallback the machine ends its posa without audio, and the console says
-every package was installed.
+`noinfpack` refuses the pack whatever is missing. Asked together with `infpack`, the refusal wins and
+the console says so.
 
 ## Several passes, not one
 
-**A driver in charge changes what the machine is.** A bus — SerialIO, SMBus, the audio controller,
-the CNVi radio — enumerates its children only once its own driver runs, so devices appear *during* the
-run that were not there when it started, and a scan that looks once never sees them. Measured
-2026-09-22 on a NUC15CRBC5: a run ended with *1 of 1 device(s) are working now*, and a Bluetooth device
-turned up afterwards whose driver was already in the library and had never been staged, because nothing
-had claimed it at the one moment the machine was looked at.
+**A bus enumerates its children only once its own driver runs** — SerialIO, SMBus, the audio
+controller, the CNVi radio — so devices appear *during* the run that were not there when it started.
 
-So the recipe repeats: enumerate, match, install what has not been tried yet, and look again. It stops
-by itself as soon as a pass finds nothing new to install — normally the second one — and a device that
-turned up halfway through is named *appeared during this run*. The ceiling is four passes, and it only
-bounds a machine that would never settle; a package already handed to `pnputil` in the same run is
-never handed to it twice.
-
-The `.inf` files are read once and kept for the whole run, so the extra passes cost one device
-enumeration each, not another thousand file reads.
+The recipe therefore repeats: enumerate, match, install what has not been tried yet, look again. It
+stops as soon as a pass finds nothing new to install, normally the second, with four passes as a
+ceiling. A device that turns up halfway through is named *appeared during this run*. A package already
+handed to `pnputil` in the same run is never handed to it twice, and the `.inf` files are read once and
+kept, so an extra pass costs one device enumeration.
 
 ## The restart
 
@@ -179,10 +150,8 @@ restart on the chipset packages; the extension infs — `DmaSecExtension`, `dtt_
 sit on top of a base driver and take effect at the re-enumeration. What the machine is missing after
 the restart is not necessarily a shorter list than before it.
 
-**The restart is asked for even when a package failed to install**, because a restart pending is not a
-verdict on the run, it says the run is not over. Until 2026-09-21 the failure was read first, and three
-packages signed with an expired certificate were enough to swallow the restart request and end the chain
-with five devices of six working.
+**The restart is asked for even when a package failed to install**: a restart pending says the run is
+not over, and what failed is named on the console either way.
 
 ## The folder
 

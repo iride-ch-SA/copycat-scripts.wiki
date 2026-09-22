@@ -4,12 +4,9 @@ The twenty scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share 
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
-Since 2026-09-22 every one of them declares `[CmdletBinding()]` and carries a `trap`: an argument a
-script does not declare is refused instead of being dropped into `$args` unread, and an unhandled error
-names itself and the line it came from instead of leaving the caller a bare exit code with nothing to
-read. `$ErrorActionPreference` was deliberately **not** changed on the scripts that did not already set
-it: turning non-terminating errors into terminating ones alters what working code does, and that is a
-change to make one script at a time with a test, not in a sweep.
+Every one of them declares `[CmdletBinding()]` and carries a `trap`: an argument a script does not
+declare is refused rather than dropped into `$args` unread, and an unhandled error names itself and the
+line it came from rather than leaving the caller a bare exit code.
 
 ## add-system-path.ps1
 
@@ -33,11 +30,9 @@ MAC addresses of the physical adapters and the serial numbers of memory modules 
 standard output and nothing else, because the caller captures it with `for /f`. Used by
 [`cats create Machine`](Recipe-Machine).
 
-**It takes no argument but `-Verbose`** — there is no salt and there never was; an earlier version of
-this page said an optional argument was mixed into the hash, and that was wrong. Since 2026-09-22 the
-script has `[CmdletBinding()]`, so an argument it does not declare is refused with a message instead of
-landing in `$args` unread, and `-Verbose` writes its walk through the components to the **verbose
-stream** rather than to standard output: a verbose run no longer pollutes a capture.
+**It takes no argument but `-Verbose`**: there is no salt. An argument it does not declare is refused
+with a message, and `-Verbose` writes its walk through the components to the **verbose stream** rather
+than to standard output, so a verbose run does not pollute a capture.
 
 ## set-localgroup-member.ps1
 
@@ -63,8 +58,7 @@ are all accepted.
 `net localgroup`. The group is then read back with `Get-LocalGroupMember`, falling back to the `WinNT`
 ADSI provider when a single orphaned SID makes the cmdlet refuse the whole group.
 
-It replaces `set-rdpuser.ps1`, which added the user to Remote Desktop Users but exited `0` even when the
-addition had failed, and never read the group back.
+
 
 ## register-logon-task.ps1
 
@@ -145,10 +139,8 @@ name.
 | `Resolve-Principal <name>` | A typed name → the **SID** of a principal this machine knows, local, domain or Entra. Returns `@{ Name; Sid }`, where `Sid` is a `SecurityIdentifier` object and `Sid.Value` its text, or `$null` when no form of the name resolves |
 | `Test-LocalAccountName <name>` | Can a **local** account carry this name? `$null` if it can, the reason why not if it cannot. A guard, not a translation: a domain or an Entra account has no local counterpart |
 
-`Resolve-Principal` used to be copied in `set-localgroup-member.ps1`, `wireguard-operators.ps1` and
-`resolve-logon-name.ps1`, and the copies had already drifted: two handed back a `SecurityIdentifier` in
-`Sid` and the third a string, so a line moved between them would have compared a SID with its own text
-and matched never — which in these scripts reads as *not a member* said of a member.
+`Sid` is a `SecurityIdentifier` object and `Sid.Value` its text. Compare SIDs with SIDs: comparing one
+with its own text never matches, and in these scripts that reads as *not a member* said of a member.
 
 ## test-local-name.ps1
 
@@ -388,8 +380,7 @@ such. The `.inf` files are read once and kept, so a pass costs one enumeration.
 
 **A package for another architecture is left alone.** `[Manufacturer]` says what an inf can be
 installed on, and an inf that decorates its model sections with `NTx86` alone has nothing to do on an
-x64 machine. Without that test the x86 copy of the Intel chipset pack was handed to `pnputil` on an
-x64 board, three times over, on 2026-09-21.
+x64 machine.
 
 **A package signed with an expired certificate is stepped over, not failed.** `pnputil` answers
 `0x800B0101` and Windows will not stage it whatever this script does — the only way in would be to
@@ -400,11 +391,9 @@ device is already working, `2` on a failure or an unelevated prompt, `3` when a 
 without a driver — the one case that needs a person — and `4` when a driver was installed and
 `pnputil` asked for a restart before it is fully in charge.
 
-**`4` is asked before `2` and `3`.** A restart pending is not a verdict on the run, it says the run is
-not over: what is still unclaimed cannot be counted while a chipset package waits for a restart to
-take charge. Until 2026-09-21 the failure was read first, and three packages signed with an expired
-certificate — none of them a driver for any device of the machine — were enough to swallow the restart
-request and end the chain with five devices of six working.
+**`4` is answered before `2` and `3`**: a restart pending says the run is not over, and what is still
+unclaimed cannot be counted while a package waits for a restart to take charge. A package that failed
+to install is named on the console either way.
 
 The device state is read back after installing, so the last line is how many devices work now, not how
 many packages were handed over.
@@ -419,30 +408,25 @@ asus-driver-fetch.ps1 [-Path <folder>] [-Model <sku>] [-OsId <n>] [-MaxSizeMB <n
 Fills the driver library of an ASUS NUC from the ASUS download catalogue, so that `driver-scan.ps1`
 has something to match the devices against. Used by [`cats prepare Drivers`](Recipe-Drivers).
 
-The model is `Win32_BaseBoard.Product` as it stands — verified 2026-09-21, a NUC15CRBC5 answers to
-exactly that string and not to the kit name, which is a different catalogue. The endpoint is
+The model is `Win32_BaseBoard.Product` as it stands: the board, not the kit name, which is a different
+catalogue. The endpoint is
 `product.asmx/GetPDDrivers`, undocumented by ASUS, credential-free, and it answers a model it does not
 know with a null result rather than an error. Every package is verified against the sha256 the
 catalogue publishes, unpacked under `<Path>\ASUS\<package>`, and marked with a `.asus-source.txt`
 that holds title, url and hash so the next run does not pull 900 MB down again.
 
-**Unpacking goes through `tar.exe`**, bsdtar, in Windows since 10 1803. It is the only one of the
-three ways that survives a path longer than 260 characters: the Intel DTT package holds a release note
-whose path under `C:\Admin\Drivers` is 270 characters long, and both .NET calls stopped on it on
-2026-09-21 with *could not find a part of the path*, leaving the package half unpacked — the kind of
-failure that ends with an `.inf` that is simply not there.
+**Unpacking goes through `tar.exe`**, bsdtar, in Windows since 10 1803, with `Expand-Archive` and the
+.NET call behind it as fallbacks. Only `tar.exe` survives a path longer than 260 characters, and some
+of these packages have them.
 
-**The family INF pack is the fallback, not an option to remember.** After the single packages are
-unpacked the library is read back with the same matcher `cats install Drivers` uses, and a device that
-*nothing* claims sends the fetch after the family pack — size ceiling or not, because at that point
-the gigabyte is not an accident, it is the answer. `-NoInfPack` refuses it; `-InfPack` takes the pack **instead of**
-the single packages — 1.11 GB against some 3.3 GB on that catalogue, where seven of the eleven singles
-are the very version the pack carries, three are newer than it and the pack's Wi-Fi is newer than
-theirs. Asked together, the refusal wins. Measured 2026-09-21: the catalogue of a NUC15CRBC5 has **no Audio group at all**, and
-the driver of its multimedia audio controller — Intel Smart Sound Technology — exists in that
-catalogue only inside `NUC15CR_RPL-R_Driver_INF_Pack_ww45-2025`, next to Intel RST, the I226 network
-adapter and CSME. Without the fallback the machine ends a posa without audio and with a console saying
-every package was installed.
+**The family INF pack is a fallback, taken by itself.** After the single packages are unpacked the
+library is read back with the same matcher `cats install Drivers` uses, and a device that *nothing*
+claims sends the fetch after the family pack, size ceiling or not. Some drivers exist in a catalogue
+only inside that pack.
+
+`-InfPack` takes the pack **instead of** the single packages: one download of over a gigabyte rather
+than a dozen, at the versions the pack carries. `-NoInfPack` refuses the pack whatever is missing.
+Asked together, the refusal wins.
 
 **The size ceiling is applied to the size the server reports.** The catalogue figure can be wrong by
 three orders of magnitude — `Intel Graphics V101.5972` is published as 1.99 MB and is 1 011 MB on the
@@ -473,25 +457,19 @@ both of them have to answer the same way — does this package know about this d
 | `Test-InfIsExtension <text>` | Is this an extension inf — `Class=Extension`, its own `ClassGuid`, an `ExtensionId` — that is, settings on top of a driver rather than one |
 | `Get-DriverMatches -Path -Devices -Architecture` | The above over a whole library: which package fits which device, **which device nothing can serve**, and which is claimed by an extension alone, which comes to the same thing |
 
-**The generic ids are the reason this exists.** A device does not enumerate with the id of its part
-alone: the bus driver hangs a ladder of compatible ids under it, and the last rung of the PCI one is
-the vendor by itself. `PCI\VEN_8086` sits on every Intel device of the board and every inf that names
-any Intel part starts with those same twelve characters — so an id that stops at the vendor matches
-everything and says nothing. Measured 2026-09-21 on a NUC15CRBC5: with those ids kept in the match,
-442 of the 477 infs in the library were reported as fitting the same four devices, and `pnputil` was
-handed every one of them.
+**The ids that name only a vendor or only a device class are dropped.** A device does not enumerate
+with the id of its part alone: the bus driver hangs a ladder of compatible ids under it, and the last
+rung of the PCI one is the vendor by itself. `PCI\VEN_8086` sits on every Intel device of a board and
+every inf naming any Intel part starts with those same twelve characters, so an id that stops at the
+vendor matches everything and says nothing.
 
-**An extension is not a driver, and this is where that is decided.** An extension inf supplements the
-package that installs the device and has nothing of its own to install; Windows stages it and even
-reports it as updated on the device, which reads exactly like success. `HdBusExt.inf` of the Intel
-graphics package claims `PCI\VEN_8086&DEV_51CA` — the multimedia audio controller of a NUC15CRBC5 —
-and on 2026-09-22 it was the only thing in that machine's library claiming it: the device stayed at
-problem 28 and the fetch stopped, satisfied. An extension therefore counts in `Relevant`, flagged, and
+**An extension inf claims a device without covering it.** It supplements the package that installs the
+driver and has none of its own; Windows stages it and reports it as updated on the device, which reads
+like success while the device stays without a driver. An extension counts in `Relevant`, flagged, and
 never in the coverage.
 
-The second answer, `Uncovered`, is what `asus-driver-fetch.ps1` needs and what a matcher living in
-`driver-scan.ps1` alone could not give it: a device nothing claims is the signal that the catalogue
-still owes this machine a package.
+`Uncovered` is what `asus-driver-fetch.ps1` reads: a device nothing can serve is the signal that the
+catalogue still owes this machine a package.
 
 ## remove-virtio.ps1
 
@@ -542,12 +520,10 @@ any `DefaultPassword` another tool may have left there in clear.
 given and answers nothing useful: what the console reports is the state of the machine, not the return
 of a command.
 
-**The account and its password come from the answer file**, `config\autounattend.xml`, which is where
-the account was created — `itadmin`, with the deployment default that lives in the repository on
-purpose. Reading them there rather than carrying a copy is deliberate: a credential written in two
-places is a credential that will disagree with itself. The password is never printed. **No password is
-ever changed here**: that is the last step of the procedure, it belongs to the operator, and a
-generated password set by a chain nobody is watching is a password nobody can read back.
+**The account and its password come from the answer file**, `config\autounattend.xml`, where the
+account is created: `itadmin`, with the deployment default. `-Username` and `-Password` override them.
+The password is never printed, and **no password is ever changed here** — changing the `itadmin`
+password is a step the operator runs by hand at the end of the procedure.
 
 Exits `0` when the automatic logon is on after an `on`, or was on and is now off after an `off`, or is
 on for `status`; `1` when there was nothing to do; `2` on a failure; `3` when `on` was asked for and

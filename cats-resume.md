@@ -68,17 +68,13 @@ by the step: a recipe run by hand, outside a chain, leaves the flag behind and n
 
 **A chain that ends switches the automatic logon off**, whatever ended it — finished, cancelled, or
 stopped at the ceiling below. `cats clean Wildcat` switches it on for its own restarts and off as its
-last step, but a chain can also stop somewhere in the middle, and a machine that leaves for a client
-signing itself in as an administrator is the one outcome that would really matter. The runner is
-therefore the second place that switches it off, and it is quiet when there was nothing to switch off.
+last step; the runner switches it off as well, so a chain that stops in the middle does not leave the
+machine signing itself in. It is quiet when there is nothing to switch off.
 
 ## The ceiling
 
-Twelve restarts, raised from eight on 2026-09-22 when `cats clean Wildcat` grew two restarts of its own
-— one so that the recipes it just pulled are the ones it goes on with, one so that the devices the new
-drivers brought up are enumerated — and a fresh image can want four or five for Windows Update alone.
-Past the ceiling the chain stops, the marker is left where it is, the task is removed and the
-console says what is still to do — a loop of restarts that does not converge is a real outcome with
+Twelve restarts. Past the ceiling the chain stops, the marker is left where it is, the task is removed
+and the console says what is still to do — a loop of restarts that does not converge is a real outcome with
 Windows Update, and restarting blindly is worse than stopping.
 
 ## Opening a chain

@@ -50,10 +50,9 @@ form to prefer**: it resolves the name the account really signs in under, and re
 on the machine. `set-registry.bat local-user` writes the name it is handed, and `reg add` returns `0`
 under any name.
 
-Until September 2026 the `local-user` scope never got the name at all: it was read inside the block
-that used it, and a block is parsed as one command, so `reg` was handed the value the variable had
-before the call — nothing, on the first run in a prompt. `hide` hid nobody and `show` removed nothing,
-and it appeared to work on a second run in the same window.
+The name is expanded with delayed expansion, `!name!`: a block of `cmd` is parsed as one command, so
+a variable read with `%name%` inside the block that sets it carries the value it had **before** the
+block ran — nothing, on the first run in a prompt — and `reg add` returns `0` under any name.
 
 ## set-permissions.bat
 

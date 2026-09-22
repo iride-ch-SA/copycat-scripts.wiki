@@ -49,10 +49,8 @@ work with no other change anywhere.
 
 ## Shorthand
 
-* **Case is irrelevant.** The pages of this wiki use mixed case for readability only. True of the
-  recipe name, of the shortcuts, and — since 2026-09-22 — of the **verb** as well: until then only
-  `resume` was compared case-insensitively, so `cats Install Drivers` matched nothing, printed
-  `DONE` and exited `0`. Sixty-eight comparisons across the repository were given `/I`.
+* **Case is irrelevant** — for the verb, for the recipe name and for the shortcuts alike. The pages of
+  this wiki use mixed case for readability only.
 * **`Cats.` is optional.** `cats prepare AdminFolders` = `cats prepare Cats.AdminFolders`.
 * **Several parameters at once.** The verb scripts loop over every argument, so
   `cats install Chrome Firefox VLC` is valid.

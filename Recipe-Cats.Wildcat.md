@@ -33,26 +33,22 @@ administrator signs in again.
 | 13 | `cats prepare Machine` | The random name, which takes effect at the restart it asks for |
 | 14 | `cats create Machine` | The hardware identifier, written on the machine as it will be delivered |
 
-**The order is the point.** Removing the VirtIO drivers before the real ones are installed leaves a
-machine without a network or a disk driver, and every step from 3 on needs the network that step 2 is
-there to give.
+**The order matters.** Removing the VirtIO drivers before the real ones are installed leaves a machine
+without a network or a disk driver, and every step from 3 on needs the network that step 2 is there to
+give.
 
-**Step 4 is not a formality.** A run of cats reads its `.bat` files from a copy under `%TEMP%` — see
-[the shadow copy](The-shadow-copy) — and that copy is made **once**, by the process that opens the
-chain. Every step of the chain therefore reads the recipes as they were *before* step 3 pulled. Only a
-restart ends that process: the scheduled task then starts `cats-resume.bat` afresh, and it copies the
-installation again. Without step 4, step 3 updates the disk and changes nothing about the run that
-asked for it.
+**Step 4 is what makes step 3 count.** A run of cats reads its `.bat` files from a copy under `%TEMP%`
+— see [the shadow copy](The-shadow-copy) — and that copy is made once, by the process that opens the
+chain, so every step reads the recipes as they were when the chain started. A restart ends that
+process: the scheduled task starts `cats-resume.bat` afresh and it copies the installation again, so
+the steps after the restart run on what step 3 pulled.
 
-**Step 6 wants a network**, which is why it is not first, and it is the one-download form: the family
-INF pack instead of the single packages. On a board that is not an ASUS NUC the step says so and the
-chain carries on — a step that fails does not stop the ones after it.
+**Step 6 wants a network**, which is why it is not first. On a board that is not an ASUS NUC the step
+says so and the chain carries on: a step that fails does not stop the ones after it.
 
-**Steps 8 and 9 are the answer to a device that is born from another driver.** A bus enumerates its
-children only once its own driver runs. `cats install Drivers` already looks several times within one
-run, but a device that only appears after a restart is not in that run at all: measured 2026-09-22 on a
-NUC15CRBC5, a Bluetooth device turned up whose driver was in the library and had never been staged,
-because nothing claimed it at the moment the machine was looked at.
+**Steps 8 and 9 catch the devices born from another driver.** A bus enumerates its children only once
+its own driver runs; `cats install Drivers` looks several times within one run, and a device that
+appears only after a restart is caught by the pass that follows it.
 
 **The hardware is detected here, not in the recipes it calls.** `inteldasa` is a winget shortcut with no
 hardware check of its own — it would install on an AMD machine — and `Nvidia` stops by itself without a
@@ -66,24 +62,20 @@ one source of truth for them.
 
 ## The automatic logon
 
-A chain of twelve steps restarts the machine several times — two of its own plus whatever the drivers
-and Windows Update ask for — and each restart used to wait for an administrator to sign in. Step 1
-switches the Windows automatic logon on with
-[`set-autologon.ps1`](PowerShell-Helpers), step 12 switches it off, and
+The chain restarts the machine several times — two restarts of its own plus whatever the drivers and
+Windows Update ask for — and without an automatic logon each one waits for an administrator to sign in.
+Step 1 switches it on with [`set-autologon.ps1`](PowerShell-Helpers) and step 12 switches it off.
 [`cats resume`](cats-resume) switches it off as well **whenever a chain ends**, however it ends:
-finished, cancelled, or stopped at the restart ceiling. A machine that leaves for a client signing
-itself in as an administrator is the one outcome of this that would really matter, so the switch-off
-does not live in a single place.
+finished, cancelled, or stopped at the restart ceiling. A machine must not leave for a client signing
+itself in as an administrator, so the switch-off is in both places.
 
-**The account is `itadmin` and its password is not a secret here.** It is the one in
-`config\autounattend.xml`, in the repository on purpose: it is the default every machine starts from
-after a deploy. The helper **reads it from that file** rather than carrying a copy, because a
-credential written in two places is a credential that will disagree with itself.
+**The account is `itadmin`,** and the password is the one in `config\autounattend.xml`: the default
+every machine starts from after a deploy. The helper reads it from that file rather than carrying a
+copy of it.
 
-**The password change is the last step of the procedure, it is manual, and it must stay manual.** A
-generated password set by a chain nobody is watching is a password nobody can read back, and the
-machine is then lost for good. Nothing in this chain changes any password: the operator runs
-`cats clean User itadmin random` at the end, reads the new password and files it.
+**No password is changed by the chain.** Changing the `itadmin` password is the last step of the
+procedure and it is done by hand: the operator runs `cats clean User itadmin random`, reads the new
+password and files it. A generated password set by a chain nobody is watching cannot be read back.
 
 **Best effort by construction.** Autologon does not verify the credentials it is given, and Exchange
 ActiveSync password policies make Windows ignore the configuration altogether. If the logon does not
@@ -91,35 +83,28 @@ happen, nothing is lost: the chain waits for an administrator to sign in, exactl
 step existed. The helper always reads the registry back after enabling, so the console says which of
 the two happened.
 
-## Why the name and the identifier are last, and in that order
+## The name and the identifier
 
-**The rename wants a restart, and it comes after the automatic logon is off.** Not for tidiness: the
-stored automatic logon carries the machine name as it was when it was configured, and a machine that
-auto-signs-in right after its name changed underneath it is a machine that may sit at the logon screen
-instead. With the automatic logon already off, the question does not arise. The operator signs in once
-after that restart — the same visit in which they change the `itadmin` password by hand — and the last
-step runs then.
+The rename comes **after** the automatic logon is switched off: the stored automatic logon carries the
+machine name as it was when it was configured, and a machine that signs itself in right after a rename
+can stop at the logon screen. The operator signs in once after that restart — the same visit in which
+they change the `itadmin` password by hand — and the last step runs then.
 
-**The identifier is computed last because that is when the machine is finished**, not because it
-depends on the name: `hid-generator.ps1` hashes the BIOS serial, the processor id, the MAC addresses of
-the physical adapters and the serial numbers of the memory modules and the disks, and **the machine
-name is not among them**. `cats create Machine` before or after `cats prepare Machine` would produce
-the same identifier. What is of substance is that it comes after the last restart, on the hardware as
-it will be delivered.
+The identifier is computed after that restart, on the machine as it will be delivered. It does not
+depend on the name: `hid-generator.ps1` hashes the BIOS serial, the processor id, the MAC addresses of
+the physical adapters and the serial numbers of the memory modules and the disks.
 
 ## Taking VirtIO out means two things
 
-`winget uninstall RedHat.VirtIO` removes the guest software. The driver packages it left staged in the
-machine driver store — `netkvm`, `viostor`, `vioscsi`, `balloon`, `vioserial` and the rest — are
-pnputil's, and uninstalling a program has never removed them. On real hardware nothing binds them and
-they are inert, but *the guest drivers are out* is either true or it is not, so
-[`remove-virtio.ps1`](PowerShell-Helpers) takes them out of the store as well.
+`winget uninstall RedHat.VirtIO` removes the guest software; the driver packages staged in the machine
+driver store — `netkvm`, `viostor`, `vioscsi`, `balloon`, `vioserial` and the rest — are pnputil's, and
+uninstalling a program does not remove them. [`remove-virtio.ps1`](PowerShell-Helpers) takes those out
+of the store.
 
 It removes only packages whose provider is Red Hat, only third-party ones — an inbox driver is never a
 candidate — and **never one a present device is running on**: the inf each device runs on is read from
-the device, and a package on that list is named and left alone, which is what keeps a machine that has
-not yet moved off the Proxmox image standing. No `/force`: pnputil refusing to remove a package in use
-is the last guard, not an obstacle to work around.
+the device, and a package on that list is named and left alone, which keeps a machine still running on
+the Proxmox image standing. No `/force`, so a package pnputil refuses to remove stays.
 
 ## The three sub commands
 

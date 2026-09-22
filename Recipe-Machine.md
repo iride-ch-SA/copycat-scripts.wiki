@@ -7,34 +7,25 @@ cats clean Machine
 ```
 
 Acts on the machine itself: `prepare` gives it a name, `create` computes its hardware identifier,
-`clean` runs its maintenance. Until September 2026 the recipe was called `HID` and implemented
-`create` alone; the rename came with the
-`rename-pc.bat` script of the root folder, which is now the `prepare` verb of this recipe and no longer
-exists as a script.
+`clean` runs its maintenance.
 
 ## cats prepare Machine
 
 Builds a random name — `PC-` followed by 9 characters drawn from `A-Z0-9` — and writes it with
-`Rename-Computer`. **The name takes effect at the next restart, and the restart is asked for, not
-ordered.**
+`Rename-Computer`.
 
-Until 2026-09-22 this used `Rename-Computer -Restart` and rebooted on the spot, which took away two
-things: whatever was typed after `Machine` on the same line, since `cats-prepare.bat` iterates over
-every parameter it is given, and any chain this step belonged to — [`cats resume`](cats-resume)
-registers the task that picks a chain up **only when it is the one ordering the restart**, so a step
-that reboots by itself leaves the chain on disk with nothing coming back for it. It now asks the way
-every other step of this repository asks, and it is therefore a step
-[`cats clean Wildcat`](Recipe-Cats.Wildcat) can carry. Typed by hand, outside a chain, nothing
-restarts: the name is pending and the console says so.
+**The name takes effect at the next restart, and the restart is asked for, not ordered.** Inside a
+chain, [`cats resume`](cats-resume) orders it when it has written down what is left to do. Typed by
+hand, outside a chain, nothing restarts: the name is pending and the console says so.
 
-Use it on a freshly deployed Wild Cat, before joining it to a domain or a tenant.
+Use it on a freshly deployed Wild Cat, before joining it to a domain or a tenant. It is a step
+[`cats clean Wildcat`](Recipe-Cats.Wildcat) runs by itself.
 
 The name is not chosen: there is no parameter for one. Rename the machine by hand where the name has to
 mean something.
 
 An elevated prompt is required, and a name already taken on the domain is refused. Either way the
-recipe now reports the error and exits `1` — the script it replaces failed silently and printed
-nothing.
+recipe reports the error and exits `1`.
 
 ## cats create Machine
 
@@ -49,26 +40,17 @@ The identifier is the SHA-256 of a string built from, in order:
 * the serial numbers of the memory modules,
 * the serial numbers of the disks.
 
-**There is no salt, and there never was.** `ps\hid-generator.ps1` takes no argument but `-Verbose`, so
-`cats create Machine abc` and `cats create Machine` print the same identifier. Until 2026-09-22 the
-recipe carried a branch that pretended to pass that word to the helper, where it landed in `$args` and
-was dropped in silence — a script without `[CmdletBinding()]` takes extra arguments without a word. The
-branch is gone: a second parameter is now **named on the console as ignored**, and the helper has
-`[CmdletBinding()]`, so anything handed to it directly is refused instead of swallowed. Adding a salt
-would be a change to the helper, not to the recipe.
+**There is no salt**: `cats create Machine abc` and `cats create Machine` print the same identifier.
+A second parameter is named on the console as ignored.
 
 The value is stable across reinstallations of Windows and changes when hardware changes: replacing a
 disk or a memory module changes the identifier.
 
-Implementation: `ps\hid-generator.ps1`, called **once**. Until 2026-09-22 the recipe ran it twice —
-once to display the value and once to capture it into the file — and although both runs compute the
-same value, console and file were two answers to the same question with nothing holding them together.
-The identifier is now computed once, shown, and written; the write puts the redirection first,
-`> "file" echo !HID!`, because the usual order writes the space before the `>` into the file as well.
+The identifier is computed once and the same value is shown on the console and written to the file.
 
-`-Verbose`, or `-v`, walks through each hardware component before the hash. Since 2026-09-22 it writes
-to the **verbose stream** rather than to standard output, so a caller capturing the identifier captures
-the identifier alone even in a verbose run: `powershell -noprofile -executionpolicy bypass -file
+Implementation: `ps\hid-generator.ps1`. It takes no argument but `-Verbose`, or `-v`, which walks
+through each hardware component before the hash and writes to the verbose stream, so a caller capturing
+the identifier captures the identifier alone: `powershell -noprofile -executionpolicy bypass -file
 C:\Admin\Scripts\ps\hid-generator.ps1 -v`.
 
 ## cats clean Machine
@@ -103,7 +85,6 @@ the [`cats clean`](cats-clean) page.
 cleaning and `sysprep.bat`, and this chain restarts: use [`cats clean tmp`](cats-clean) on its own
 there, as [Getting started](Getting-Started) prescribes.
 
-**On the order of `dism-online` and `sfc`**: this is the order Microsoft documents for a repair.
-`DISM /RestoreHealth` mends the component store that `sfc /scannow` repairs from, so the store is
-sound before `sfc` reads it. The series was first written the other way round on 2026-09-22 and
-reversed the same day.
+**`dism-online` runs before `sfc`**, which is the order Microsoft documents for a repair:
+`DISM /RestoreHealth` mends the component store that `sfc /scannow` repairs from, so the store is sound
+before `sfc` reads it.

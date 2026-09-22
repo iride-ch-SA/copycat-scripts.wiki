@@ -14,10 +14,9 @@ automated or typed by the script, and the account it needs is not one the recipe
 sign-in-screen settings are written **before** the page is opened, so the tenant account can be picked
 on the first sign-in.
 
-Until September 2026 the same two settings were the `deploy-azure` shortcut of
-[`cats prepare`](cats-prepare), which no longer exists. Inline in a verb script it could not report
-anything: nothing read the outcome of the two calls, so a machine that refused both settings ended on
-the same `DONE` line as one that took them.
+It is a recipe and not a shortcut inside a verb script so that it can report: each of the two settings
+is read back and named, and a machine that refused them does not end on the same `DONE` line as one
+that took them.
 
 ## What it does
 

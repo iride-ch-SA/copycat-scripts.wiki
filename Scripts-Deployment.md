@@ -25,11 +25,9 @@ of the template off so the image does not carry them into every machine deployed
 `cats clean` anything else the case asks for → `rm-winget-source.bat` → `sysprep.bat`, no reboot in
 between.
 
-## rename-pc.bat — removed
+## Renaming a machine
 
-Renaming a machine is [`cats prepare Machine`](Recipe-Machine) since September 2026. The script of the
-same name no longer exists in `C:\Admin\Scripts`: the recipe does what it did, random name and
-immediate reboot included, and reports the failures it used to swallow.
+Renaming a machine is [`cats prepare Machine`](Recipe-Machine). There is no `rename-pc.bat`.
 
 ## userlogin.bat
 
@@ -47,5 +45,5 @@ must have — it is the `USERNAME` of that user, not the name typed on the comma
 what the task ends up calling. Neither verb writes anything into `C:\Admin\Scripts`, which is the
 clone of the repository and the update channel with it.
 
-It is registered as a scheduled task by [`cats deploy Userlogin`](Recipe-Userlogin), which replaces the
-`deploy-userlogin.bat` script this page used to describe. `userlogin.bat` itself is not called by hand.
+It is registered as a scheduled task by [`cats deploy Userlogin`](Recipe-Userlogin). `userlogin.bat`
+itself is not called by hand.

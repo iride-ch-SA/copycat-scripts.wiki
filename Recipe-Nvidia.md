@@ -30,10 +30,9 @@ because they can recur elsewhere:
   back on, which is why the `DONE` lines after it were fine again. Fixed by colouring the two
   post-installer lines with `Write-Host -ForegroundColor`, which paints through the console API and
   does not depend on that mode (see [Colours](Writing-a-recipe#colours)).
-- **What it promised was wrong.** The recipe told the operator to keep *NVIDIA App and NVIDIA Control
-  Panel* selected in the wizard. The wizard does not offer the App: the package carries the display
-  driver and the Control Panel, and nothing else. The line now names the Control Panel only, and the
-  App is installed by the recipe as a step of its own.
+- **The wizard does not offer NVIDIA App**: the package carries the display driver and the Control
+  Panel, and nothing else, so the console names the Control Panel only. The App is installed by the
+  recipe as a step of its own.
 
 ## What it does
 

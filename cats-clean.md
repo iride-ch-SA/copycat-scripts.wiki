@@ -27,13 +27,11 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | `win-updates` | Stops `wuauserv` and `bits`, empties `%windir%\SoftwareDistribution`, restarts them — **a restart is needed afterwards**, and it is asked for, not ordered |
 | `itadmin` | New password for the `itadmin` account, via the `User` recipe |
 
-**`cats clean win-updates` needs a restart, and no longer orders one itself.** The Windows Update
-store is built again at the next start, so the machine has to be restarted before it is used. Inside
-a chain — `cats clean Machine` is one — the restart is ordered by [`cats resume`](cats-resume) once
-it has written down what is left to do, and the series carries on by itself afterwards. Typed by
-hand, outside a chain, nothing restarts: restart it yourself. Until 2026-09-22 this shortcut paused
-for a key press and then rebooted unconditionally, which took away both what followed on the command
-line and any chain it was part of.
+**`cats clean win-updates` needs a restart, and asks for one rather than ordering it.** The Windows
+Update store is built again at the next start, so the machine has to be restarted before it is used.
+Inside a chain — `cats clean Machine` is one — the restart is ordered by [`cats resume`](cats-resume)
+once it has written down what is left to do, and the series carries on by itself afterwards. Typed by
+hand, outside a chain, nothing restarts: restart it yourself.
 
 **`cats clean disks` ends with a retrim, and that is what gives space back on a virtual machine.**
 `cleanmgr` deletes files: inside the guest the free space grows, on the host nothing moves — the blocks
@@ -57,20 +55,15 @@ customer machine.
 network this weakens the firewall profile. It exists because a freshly deployed machine often lands in
 Public and then cannot be reached for support.
 
-**Only the event logs that hold something are cleared**, and that is worth a line because the console
-used to say otherwise. `wevtutil el` lists every channel *registered* on the machine — some 1200 on a
-Windows 11 — and clearing an empty channel succeeds, so a sweep of the whole list reported the same
-`1202` and `1200` on a machine that had just been swept as on one that had never been: the figure was a
-property of Windows, not of the state of the machine. The record count of every channel is now read in
-one call and the empty ones are skipped, so the number on the console is the number of logs that really
-had something in them — some fifty on a machine just installed — and a second run in a row says *no
-event log holds any record*.
+**Only the event logs that hold records are cleared.** The record count of every channel is read
+first, so the number on the console is the number of logs that had something in them — some fifty on a
+machine just installed, out of the twelve hundred channels Windows registers — and a second run in a
+row answers *no event log holds any record*.
 
 **The copy of cats the run is standing on is left where it is, and the console names it.** The shadow
 copy under `%TEMP%` — see [the shadow copy](The-shadow-copy) — is made when the command starts, and the
-sweep cannot remove the code it is executing. Everything else under that folder goes, **including the
-shadow copies of earlier runs**: the one line about a folder left in place is about the current run's
-own copy and about nothing else, which is the opposite of a leftover.
+sweep cannot remove the code it is executing. Everything else under that folder goes, the shadow copies
+of earlier runs included.
 
 **`cats clean tmp` is what a template gets before `sysprep`.** An image carries whatever is left in
 the temporary folders, in the event logs and in the crash dumps into every machine deployed from it,

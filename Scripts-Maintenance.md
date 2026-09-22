@@ -25,7 +25,7 @@ run continues. `PSWindowsUpdate` must be installed ([`cats prepare win-updates`]
 scripts and updates Office.
 
 It is an entry point like `cats.bat`, so it hands over to a copy of the installation under `%TEMP%`
-before pulling anything: its `git pull` used to rewrite the file it was itself being read from. See
+before pulling anything: `git pull` must not rewrite the file being read. See
 [the shadow copy](The-shadow-copy).
 
 ## do-update-gitonly.bat

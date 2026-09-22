@@ -22,8 +22,8 @@ error naming the reason. The name is read exactly as it was typed: `cats create 
 refused here rather than created with the trailing space.
 
 Why the guard is needed: `New-LocalUser` accepts `gianni@tenant.ch` — `@` is **not** among the
-characters a local account name may not have — so a **local homonym of the cloud account** used to be
-created, and then duly added to Users and Remote Desktop Users, without a single error. For an account
+characters a local account name may not have — so without it a **local homonym of the cloud account**
+is created and duly added to Users and Remote Desktop Users, without a single error. For an account
 that lives in a domain or in a tenant the verbs that apply are
 [`cats prepare Userlogin`](Recipe-Userlogin) and [`cats prepare WireGuard`](Recipe-WireGuard), which
 work on the account as it is.
@@ -40,11 +40,9 @@ The account is created enabled and with no expiry date, and it is **always** mad
 
 **`hide` is an option of its own and follows any form** — `cats create User mario hide`,
 `cats create User mario no-rdp hide`, `cats create User mario ask hide` and
-`cats create User mario Administrators hide` all hide the account. Until September 2026 it was applied
-inside the `Administrators` branch only: every other form created the account, added it to Users and to
-Remote Desktop Users and **left it on the sign-in screen**, with no error to say so. When hiding fails
-the recipe now exits `2` with a warning — the account exists either way, so the operator has to know it
-is still listed.
+`cats create User mario Administrators hide` all hide the account. When hiding fails the recipe exits
+`2` with a warning: the account exists either way, so the operator has to know it is still listed on
+the sign-in screen.
 
 **Users is not optional, and `no-rdp` no longer means "no group at all".** The sign-in screen and
 `netplwiz` enumerate the members of Users and Administrators: an account outside both exists, can be

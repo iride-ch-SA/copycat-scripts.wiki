@@ -57,9 +57,9 @@ cats update Windows                :: winget upgrades + Windows updates
 
 Machine-specific steps — `cats install Microsoft.Office`, `cats install HPSA9`,
 `cats deploy Tenant365`, `cats prepare Machine` — are added as the case requires.
-`cats prepare Machine` writes the name and asks for a restart rather than ordering one, so it no longer
-has to be last on the line — and [`cats clean Wildcat`](Recipe-Cats.Wildcat) carries it as a step of its
-own, followed by `cats create Machine`.
+`cats prepare Machine` writes the name and asks for a restart rather than ordering one.
+[`cats clean Wildcat`](Recipe-Cats.Wildcat) runs it as a step of its own, followed by
+`cats create Machine`.
 
 For sealing a template rather than finishing a machine, see [Deployment scripts](Scripts-Deployment):
 [`cats clean tmp`](cats-clean) and `rm-winget-source.bat` **then** `sysprep.bat`, with no reboot in

@@ -45,10 +45,9 @@ nothing per-user to deploy.
 
 `C:\Admin\Scripts` is the clone of the repository, and that is the whole update channel: a file laid
 there by a script is a local change to a tracked file, and the next `cats update Scripts` refuses to
-pull as soon as a commit touches it. Until September 2026 this recipe created an inert
-`C:\Admin\Scripts\userlogin.bat` when it found none — a file that registered a task calling nothing,
-and blocked updates on the way. Everything a machine has of its own lives in `C:\Admin\Others`, which
-is outside version control for exactly this reason, and is written by `prepare`.
+pull as soon as a commit touches it. Nothing is written there. Everything a machine has of its own
+lives in `C:\Admin\Others`, outside version control for exactly that reason, and is written by
+`prepare`.
 
 ## Deploying a machine twice changes nothing
 

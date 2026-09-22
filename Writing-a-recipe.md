@@ -14,7 +14,7 @@ introduce structural rewrites.
    end of the file for any verb the recipe does not implement.
 3. **Exit codes**: `0` done, `1` nothing to do or a non-blocking warning, `2` error or unsupported verb.
 4. **Absolute paths, through the two variables.** A recipe is called from an unknown working
-   directory, so nothing is relative — but `C:\Admin\Scripts` is no longer written literally.
+   directory, so nothing is relative, and `C:\Admin\Scripts` is never written literally.
    `call "%CATS_HOME%\..."` for another `.bat`, including the `if exist` that guards it;
    `%CATS_ROOT%\ps\...` for a PowerShell helper, `%CATS_ROOT%\config\...` for a configuration file,
    and `%CATS_ROOT%` for anything a scheduled task or `git` has to point at. Add the fallback at the
