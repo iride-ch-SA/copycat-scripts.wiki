@@ -67,14 +67,14 @@ Runs the whole maintenance series of the machine, in this order:
    [`cats prepare Utils`](cats-prepare) writes
 2. [`cats clean tmp`](cats-clean) — every log and every temporary file
 3. [`cats clean win-updates`](cats-clean) — the Windows Update folder, **a restart follows**
-4. [`cats clean sfc`](cats-clean) — `sfc /scannow`
-5. [`cats clean dism-online`](cats-clean) — the component store
+4. [`cats clean dism-online`](cats-clean) — the component store
+5. [`cats clean sfc`](cats-clean) — `sfc /scannow`
 
 Each of the five is a shortcut of [`cats clean`](cats-clean) and can still be typed on its own: what
 this verb adds is the series. It is not run step after step inside the recipe — it is handed to
 [`cats resume`](cats-resume) as a chain, because emptying the Windows Update folder needs a restart
 before the store is built again. **The machine restarts on its own after step 3.** Sign in as an
-administrator afterwards and the chain carries on with `sfc` and `dism-online` without anything being
+administrator afterwards and the chain carries on with `dism-online` and `sfc` without anything being
 typed. `cats resume status` says what is left, `cats resume cancel` drops it.
 
 A step that fails does not stop the ones after it: the exit code of each is on the console. The recipe
@@ -90,7 +90,7 @@ the [`cats clean`](cats-clean) page.
 cleaning and `sysprep.bat`, and this chain restarts: use [`cats clean tmp`](cats-clean) on its own
 there, as [Getting started](Getting-Started) prescribes.
 
-**On the order of `sfc` and `dism-online`**: this is the order that was asked for, and it is not the
-one Microsoft documents for a repair. `DISM /RestoreHealth` mends the component store that `sfc
-/scannow` repairs from, so a machine where `sfc` reports corruption it could not correct wants the two
-run again the other way round — `cats clean dism-online` then `cats clean sfc`.
+**On the order of `dism-online` and `sfc`**: this is the order Microsoft documents for a repair.
+`DISM /RestoreHealth` mends the component store that `sfc /scannow` repairs from, so the store is
+sound before `sfc` reads it. The series was first written the other way round on 2026-09-22 and
+reversed the same day.

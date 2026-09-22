@@ -11,7 +11,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | Recipe | Effect |
 |---|---|
 | [Cats.Wildcat](Recipe-Cats.Wildcat) | `cats clean Wildcat` — the whole post-deploy chain of a machine imaged from a Copy Cat template, restarts included |
-| [Machine](Recipe-Machine) | `cats clean Machine` — the whole maintenance series of the machine itself: `disks`, `tmp`, `win-updates`, `sfc`, `dism-online`, the restart in the middle included |
+| [Machine](Recipe-Machine) | `cats clean Machine` — the whole maintenance series of the machine itself: `disks`, `tmp`, `win-updates`, `dism-online`, `sfc`, the restart in the middle included |
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | `cats clean Microsoft.Teams` — removes every Teams on the machine, for every user |
 | [User](Recipe-User) | `cats clean User <name> [ask\|random]` — new password, account enabled, no expiry |
 
@@ -69,7 +69,7 @@ cats clean tmp list           :: what it would free, nothing removed
 cats clean sfc
 cats clean network
 cats clean Wildcat            :: the post-deploy chain, restarts included
-cats clean Machine            :: disks, tmp, win-updates, sfc, dism-online, restart included
+cats clean Machine            :: disks, tmp, win-updates, dism-online, sfc, restart included
 ```
 
 `cats clean itadmin` is a guarded shortcut: it is skipped when the first parameter of the command was
