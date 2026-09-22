@@ -77,6 +77,25 @@ carries its own `clean Wildcat autologon off`, so a chain that never asked for a
 `cats clean Machine` — never gets one. The assertion is best effort: when it does not take, the console
 says that this restart waits for a sign-in and the chain is not lost.
 
+## Rewriting the rest of a chain
+
+```
+cats resume rechain "<steps>"
+```
+
+Writes a new list of steps over what is left of the pending chain and touches nothing else: the origin,
+the cycle counter and the time the chain started stay as they are, because this is the same chain and
+not a new one. The runner re-reads the marker before every step, so what `rechain` writes is picked up
+by the next one.
+
+It is there because a chain is frozen into the marker when it is opened. A machine whose installation
+was old at that moment would walk the old list to its end, and a step added to a recipe since would
+never run. A step of the chain calls this after a restart, once the recipes have been pulled and read
+again — see [`cats clean Wildcat rechain`](Recipe-Cats.Wildcat).
+
+Exits `0` when the rest of the chain was written, `1` when no chain is pending, `2` when no steps were
+given or the marker could not be written.
+
 ## The ceiling
 
 Twelve restarts. Past the ceiling the chain stops, the marker is left where it is, the task is removed

@@ -5,6 +5,7 @@ cats clean Wildcat
 cats clean Wildcat virtio
 cats clean Wildcat gpu
 cats clean Wildcat restart
+cats clean Wildcat rechain
 cats clean Wildcat background
 cats clean Wildcat autologon on|off
 ```
@@ -24,27 +25,46 @@ has to be in front of the machine between the first step and the last.
 | 2 | `cats install Drivers` | What the image already carries, installed before anything needs a network: **the network card is itself one of these drivers**, and until it is in there is no catalogue to ask and no git to pull |
 | 3 | `cats update Scripts` | The newest recipes, now that there is a network |
 | 4 | `cats clean Wildcat restart` | So that what follows runs on the recipes step 3 pulled — see below |
-| 5 | `cats clean Wildcat virtio` | Two removals, because they are two things: `winget uninstall RedHat.VirtIO` for the guest software, and the VirtIO **driver packages** out of the machine driver store, which uninstalling a program never touches |
-| 6 | `cats prepare Drivers infpack yes` | The vendor catalogue: one download, the family INF pack rather than a dozen single packages, installed without waiting for an answer nobody is there to give |
-| 7 | `cats clean Wildcat gpu` | An Intel CPU or chipset gets `cats install inteldasa`, an NVIDIA card gets `cats install Nvidia`; neither is installed on a machine that has neither. **After** the catalogue, not before: the pack carries the Intel graphics driver, and Intel DSA has less to find when it is already in |
-| 8 | `cats clean Wildcat restart` | The drivers just installed take charge, and what hangs off them is enumerated |
-| 9 | `cats install Drivers` | What that enumeration brought up |
-| 10 | `cats update Windows` | Everything else, run again after each restart until nothing is left |
-| 11 | `cats install Drivers` | Once more: Windows Update installs drivers of its own and brings devices up with them, and a pass with nothing to do says so and costs one enumeration |
-| 12 | `cats prepare Machine` | The random name, which takes effect at the restart it asks for |
-| 13 | `cats create Machine` | The hardware identifier, taken after that last restart, on the machine as it will be delivered |
-| 14 | `cats clean Wildcat background` | The wallpaper, drawn on a machine that by now carries its final name |
-| 15 | `cats clean Wildcat autologon off` | The last act, always: the machine stops signing itself in |
+| 5 | `cats clean Wildcat rechain` | The rest of the chain is written again from the recipe step 3 pulled — see below |
+| 6 | `cats clean Wildcat virtio` | Two removals, because they are two things: `winget uninstall RedHat.VirtIO` for the guest software, and the VirtIO **driver packages** out of the machine driver store, which uninstalling a program never touches |
+| 7 | `cats prepare Drivers infpack yes` | The vendor catalogue: one download, the family INF pack rather than a dozen single packages, installed without waiting for an answer nobody is there to give |
+| 8 | `cats clean Wildcat gpu` | An Intel CPU or chipset gets `cats install inteldasa`, an NVIDIA card gets `cats install Nvidia`; neither is installed on a machine that has neither. **After** the catalogue, not before: the pack carries the Intel graphics driver, and Intel DSA has less to find when it is already in |
+| 9 | `cats clean Wildcat restart` | The drivers just installed take charge, and what hangs off them is enumerated |
+| 10 | `cats install Drivers` | What that enumeration brought up |
+| 11 | `cats update Windows` | Everything else, run again after each restart until nothing is left |
+| 12 | `cats install Drivers` | Once more: Windows Update installs drivers of its own and brings devices up with them, and a pass with nothing to do says so and costs one enumeration |
+| 13 | `cats prepare Machine` | The random name, which takes effect at the restart it asks for |
+| 14 | `cats create Machine` | The hardware identifier, taken after that last restart, on the machine as it will be delivered |
+| 15 | `cats clean Wildcat background` | The wallpaper, drawn on a machine that by now carries its final name |
+| 16 | `cats clean Wildcat autologon off` | The last act, always: the machine stops signing itself in |
 
 **The order matters.** Removing the VirtIO drivers before the real ones are installed leaves a machine
 without a network or a disk driver, and every step from 3 on needs the network that step 2 is there to
 give.
 
-**Step 4 is what makes step 3 count.** A run of cats reads its `.bat` files from a copy under `%TEMP%`
+**Steps 4 and 5 are what make step 3 count**, and they answer two different problems.
+
+**The restart is about the recipes.** A run of cats reads its `.bat` files from a copy under `%TEMP%`
 — see [the shadow copy](The-shadow-copy) — and that copy is made once, by the process that opens the
 chain, so every step reads the recipes as they were when the chain started. A restart ends that
 process: the scheduled task starts `cats-resume.bat` afresh and it copies the installation again, so
 the steps after the restart run on what step 3 pulled.
+
+**`rechain` is about the chain itself**, which a restart does not fix. The list of steps is written
+into the marker **whole** when the chain is opened: a machine whose `C:\Admin\Scripts` was old at that
+moment walks the old list to its end, so a step added to this recipe since never runs and nothing says
+so. Step 5 hands [`cats resume rechain`](cats-resume) the tail of the chain as the recipe has it
+*after* the restart, and that is written over what is left in the marker. When nothing changed it
+writes the same list back, which costs one line of console.
+
+That is why the chain is declared in two halves inside the recipe: `WC_HEAD` is what has to run with
+the code the machine started with — the network card, the pull, the restart — and `WC_TAIL` is what
+`rechain` replaces itself with. The two are one chain.
+
+**And opening the chain pulls first.** `cats clean Wildcat` updates the installation and starts itself
+again once, so the list written into the marker comes from the current recipe whenever the machine has
+a network. With no network the pull fails, the chain opens on the code that is there, and step 5
+catches up after the restart.
 
 **Step 6 wants a network**, which is why it is not first. On a board that is not an ASUS NUC the step
 says so and the chain carries on: a step that fails does not stop the ones after it.
@@ -119,8 +139,8 @@ the Proxmox image standing. No `/force`, so a package pnputil refuses to remove 
 
 ## The sub commands
 
-`virtio`, `gpu`, `restart`, `background` and `autologon` are steps of the chain that are not a `cats`
-verb of their own, so they are sub commands of this recipe: a chain is made of things that can be typed after `cats` and picked up
+`virtio`, `gpu`, `restart`, `rechain`, `background` and `autologon` are steps of the chain that are not
+a `cats` verb of their own, so they are sub commands of this recipe: a chain is made of things that can be typed after `cats` and picked up
 again after a restart. Any of them can be run alone.
 
 `restart` is a step whose whole work is to end the run: it calls `cats-resume request`, which writes the
@@ -134,6 +154,7 @@ cats clean Cats.Wildcat       :: the same thing
 cats clean Wildcat virtio     :: the VirtIO removal alone
 cats clean Wildcat gpu        :: the Intel and NVIDIA detection alone
 cats clean Wildcat restart    :: ask for a restart and nothing else
+cats clean Wildcat rechain    :: rewrite the rest of the chain from this recipe
 cats clean Wildcat background :: apply the wallpaper and nothing else
 cats clean Wildcat autologon on   :: switch the automatic logon on, for itadmin
 cats clean Wildcat autologon off  :: and off again
