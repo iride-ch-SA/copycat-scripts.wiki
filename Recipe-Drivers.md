@@ -99,7 +99,8 @@ matcher the install uses answers a second question: is every device served by so
 that nothing can serve is the sign that the single packages of this catalogue do not hold its driver —
 and an extension package claiming it does not make it served, see above.
 
-**The size ceiling is applied to what the server says, not to what the catalogue publishes.** The two
+**The size ceiling is applied to what the server says, not to what the catalogue publishes**, and only
+to what is about to be fetched. The two
 are not always the same: `Intel Graphics V101.5972` is published as 1.99 MB and the server answers a
 `Content-Length` of 1 011 MB — a zip holding one nested zip with graphics 101.6452 inside, the same
 driver the 948 MB Arc package carries. A deployment fetched both, some two gigabytes announced as one,
@@ -115,8 +116,24 @@ accident — but it is not optional either when it is the only thing that holds 
 this board. So when the check above finds a device nothing claims, the pack is fetched, and the size
 ceiling does not apply to it: at that point the gigabyte is not an accident, it is the answer.
 
-`infpack` takes it straight away, `noinfpack` refuses it whatever is missing, for a posa on a line that
-cannot afford it.
+`infpack` takes the pack **instead of** the single packages, not on top of them: on this catalogue that
+is 1.11 GB against some 3.3 GB, and seven of the eleven single packages are the very version the pack
+already carries. It is the form for one download and no more. It is *not* the form for the most recent
+driver of every part, because neither side is a superset of the other — measured 2026-09-22 on a
+NUC15CRBC5:
+
+| Single package | In the pack | |
+|---|---|---|
+| SerialIO 30.100.2417.30, ITE 2.8.2, HIDEventFilter 2.2.2.10, DTT 9.0.11703, GNA 03.05.00.1578, Chipset 10.1.19913.8607, Bluetooth 23.160.0.9G | same version | 7 of 11 are redundant |
+| ASUS System Control Interface **3.1.43.0** | 3.1.36.0 | the single one is newer |
+| Intel Arc Graphics **32.0.101.6452** | 32.0.101.5972 | the single one is newer |
+| «Intel Graphics V101.5972», which holds **101.6452** | 101.5972 | the single one is newer |
+| Wi-Fi SBHWFW01258 **23.70.0.6G** | SBHWFW02365 **23.160.0.4G** | the **pack** is newer |
+
+and SST audio, the I226 adapter, RST and CSME are in the pack and nowhere else in that catalogue.
+
+`noinfpack` refuses the pack whatever is missing, for a posa on a line that cannot afford it. Asked
+together, the refusal wins and the console says so.
 
 This is not a nicety. Measured 2026-09-21 on a NUC15CRBC5: that model's catalogue has **no Audio group
 at all**, and the driver of its multimedia audio controller — Intel Smart Sound Technology — exists

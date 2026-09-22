@@ -413,8 +413,10 @@ failure that ends with an `.inf` that is simply not there.
 **The family INF pack is the fallback, not an option to remember.** After the single packages are
 unpacked the library is read back with the same matcher `cats install Drivers` uses, and a device that
 *nothing* claims sends the fetch after the family pack — size ceiling or not, because at that point
-the gigabyte is not an accident, it is the answer. `-NoInfPack` refuses it, `-InfPack` takes it
-straight away. Measured 2026-09-21: the catalogue of a NUC15CRBC5 has **no Audio group at all**, and
+the gigabyte is not an accident, it is the answer. `-NoInfPack` refuses it; `-InfPack` takes the pack **instead of**
+the single packages — 1.11 GB against some 3.3 GB on that catalogue, where seven of the eleven singles
+are the very version the pack carries, three are newer than it and the pack's Wi-Fi is newer than
+theirs. Asked together, the refusal wins. Measured 2026-09-21: the catalogue of a NUC15CRBC5 has **no Audio group at all**, and
 the driver of its multimedia audio controller — Intel Smart Sound Technology — exists in that
 catalogue only inside `NUC15CR_RPL-R_Driver_INF_Pack_ww45-2025`, next to Intel RST, the I226 network
 adapter and CSME. Without the fallback the machine ends a posa without audio and with a console saying
