@@ -14,6 +14,9 @@ cats prepare Drivers model <sku>
 cats prepare Drivers max <mb>
 cats prepare Drivers infpack
 cats prepare Drivers noinfpack
+
+cats clean Drivers
+cats clean Drivers list
 ```
 
 `cats install Drivers` installs the drivers this machine is actually missing, out of the packages kept
@@ -161,6 +164,15 @@ in `C:\Admin\Drivers\Nvidia`, `cats prepare Drivers` its packages in `C:\Admin\D
 operator adds whatever the machine needs — a vendor driver pack unzipped there is enough, no layout is
 imposed.
 
+**`cats clean Drivers` empties it.** Everything under `C:\Admin\Drivers` goes, whoever put it there —
+the packages of `prepare`, [HPSA9](Recipe-HPSA9) and [Nvidia](Recipe-Nvidia) as much as what an operator
+copied in —, and the folder itself stays, because those recipes write into it. The drivers already
+installed are not touched: `pnputil` copied them into the driver store, and what is removed is only the
+packages they came from. `cats clean Drivers list` names what it would remove and removes nothing.
+A package path longer than 260 characters does not stop it: what `rmdir` leaves behind is purged with
+`robocopy /mir` from an empty folder. What still cannot be removed — a file in use — is named on the
+console.
+
 **Only `.inf` packages can be installed unattended.** A vendor `.exe`, `.msi` or still-zipped archive is
 named on the console when nothing else fits, because that is a package somebody has to run by hand; the
 recipe never launches it.
@@ -187,6 +199,14 @@ recipe never launches it.
 | `1` | There was nothing to add: no device needs a driver, or the library already has it |
 | `2` | A download, a hash or an unpacking failed; the console names it |
 | `3` | This is not an ASUS board, or the catalogue has no entry for the model |
+
+`cats clean Drivers`:
+
+| Code | Meaning |
+|---|---|
+| `0` | The library was emptied |
+| `1` | There was nothing to remove: the folder is empty or does not exist |
+| `2` | Something could not be removed; the console names it |
 
 A device left unclaimed after the whole of `prepare` is named on the console but does not change the
 code: what was asked for there was to fill the library, and `cats install Drivers` is the step that

@@ -11,6 +11,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | Recipe | Effect |
 |---|---|
 | [Cats.Wildcat](Recipe-Cats.Wildcat) | `cats clean Wildcat` — the whole post-deploy chain of a machine imaged from a Copy Cat template, restarts included |
+| [Drivers](Recipe-Drivers) | `cats clean Drivers` — empties `C:\Admin\Drivers`, the folder stays and the installed drivers are not touched; `cats clean Drivers list` names what it would remove |
 | [Machine](Recipe-Machine) | `cats clean Machine` — the whole maintenance series of the machine itself: `disks`, `tmp`, `win-updates`, `dism-online`, `sfc`, the restart in the middle included |
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | `cats clean Microsoft.Teams` — removes every Teams on the machine, for every user |
 | [User](Recipe-User) | `cats clean User <name> [ask\|random]` — new password, account enabled, no expiry |
@@ -91,6 +92,8 @@ cats clean tmp                :: logs and temporaries out, before a sysprep
 cats clean tmp list           :: what it would free, nothing removed
 cats clean sfc
 cats clean network
+cats clean Drivers            :: the driver library emptied, installed drivers untouched
+cats clean Drivers list       :: what it would remove, nothing removed
 cats clean Wildcat            :: the post-deploy chain, restarts included
 cats clean Machine            :: disks, tmp, win-updates, dism-online, sfc, restart included
 ```
