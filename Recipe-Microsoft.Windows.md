@@ -5,8 +5,10 @@ cats clean Microsoft.Windows
 cats clean Microsoft.Windows list
 ```
 
-Takes the consumer apps off a Windows 11 workstation and sets the Start menu the way a workplace wants
-it. The recipe implements `clean` and nothing else. With `list` it says what it would change and
+Takes the consumer apps off a Windows 11 workstation and writes the settings a workplace wants: the
+Start menu in List view and without recommendations, no promoted apps installed behind the user's
+back, no Bing results in search, no tips and nags, no advertising ID, no game recording, diagnostic
+data at Required, fast startup off. The recipe implements `clean` and nothing else. With `list` it says what it would change and
 changes nothing.
 
 ## Where it runs
@@ -44,23 +46,64 @@ The list is made of exact names, never of wildcards: a pattern that matches a co
 match a system component tomorrow. A package Windows marks `NonRemovable` is reported and left alone.
 The list lives in `ps\clean-windows.ps1`.
 
-## The Start menu
+## The settings
 
-The **All** section of the Start menu is set to **List** view: `AllAppsViewMode = 2` under
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Start` (`0` Category, `1` Grid). The value belongs to
-each user's own hive, so it is written
+All values are `REG_DWORD`, written with `reg.exe`. A value already in place is not written again, so a
+second run on the same machine answers `1`.
+
+### Per user
+
+Each of these lives in the user's own hive, so it is written
 
 - in the **default profile**, `C:\Users\Default\NTUSER.DAT`, which every new user is copied from;
 - in the hive of every **signed-in** user, under `HKEY_USERS`;
 - in the `NTUSER.DAT` of every **other profile** listed under `ProfileList` — local, domain and Entra
-  accounts — loaded with `reg load`, written and unloaded.
+  accounts — loaded with `reg load`, written and unloaded. A hive that cannot be loaded is reported and
+  skipped.
 
-A hive that cannot be loaded is reported and skipped. `StartMenuExperienceHost` is restarted at the
-end so that signed-in users see the change; Windows starts it again on its own.
+Paths are relative to `HKCU\Software\Microsoft\Windows\CurrentVersion` unless written in full.
 
-The view exists only in the redesigned Start menu; on a build that does not have it the value is
-written and has no effect. A Group Policy under *User Configuration › Administrative Templates › Start
-Menu and Taskbar* may make the Start menu go back to Category view at the next policy refresh.
+| What | Key | Values |
+|---|---|---|
+| All section of Start in **List** view | `Start` | `AllAppsViewMode = 2` (`0` Category, `1` Grid) |
+| No promoted apps installed on their own | `ContentDeliveryManager` | `SilentInstalledAppsEnabled`, `PreInstalledAppsEnabled`, `PreInstalledAppsEverEnabled`, `OemPreInstalledAppsEnabled`, `SystemPaneSuggestionsEnabled`, `SubscribedContent-338388Enabled` = `0` |
+| No Bing web results in Start search | `Search` | `BingSearchEnabled = 0` |
+| No recommendations and account notifications in Start | `Explorer\Advanced` | `Start_IrisRecommendations`, `Start_AccountNotifications` = `0` |
+| No setup nag, welcome experience or tips | `UserProfileEngagement`, `ContentDeliveryManager` | `ScoobeSystemSettingEnabled`, `SubscribedContent-310093Enabled`, `SubscribedContent-338389Enabled`, `SoftLandingEnabled` = `0` |
+| No suggested content in Settings | `ContentDeliveryManager` | `SubscribedContent-338393Enabled`, `SubscribedContent-353694Enabled`, `SubscribedContent-353696Enabled` = `0` |
+| No facts and tips over the lock screen picture | `ContentDeliveryManager` | `SubscribedContent-338387Enabled`, `RotatingLockScreenOverlayEnabled` = `0` |
+| No advertising ID, no tailored experiences | `AdvertisingInfo`, `Privacy` | `Enabled`, `TailoredExperiencesWithDiagnosticDataEnabled` = `0` |
+| No game recording | `HKCU\System\GameConfigStore`, `GameDVR` | `GameDVR_Enabled`, `AppCaptureEnabled` = `0` |
+
+The lock screen picture itself, Spotlight included, is left as it is.
+
+**Nothing is written under `HKCU\Software\Policies`.** A policy there — `DisableSearchBoxSuggestions`,
+the usual way of turning Bing off, is one — is what can send the Start menu back to Category view at a
+Group Policy refresh. `BingSearchEnabled` is the setting a user can change, not a policy, and a feature
+update of Windows may turn web results back on: run the recipe again after one.
+
+### Per machine
+
+| What | Key under `HKLM` | Value |
+|---|---|---|
+| Fast startup off | `SYSTEM\CurrentControlSet\Control\Session Manager\Power` | `HiberbootEnabled = 0` |
+| Diagnostic data at Required | `SOFTWARE\Policies\Microsoft\Windows\DataCollection` | `AllowTelemetry = 1` |
+| Advertising ID off | `SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo` | `DisabledByGroupPolicy = 1` |
+| Game recording off | `SOFTWARE\Policies\Microsoft\Windows\GameDVR` | `AllowGameDVR = 0` |
+
+Fast startup is off so that a shutdown is a real one: with it on, a shutdown is a hibernation of the
+kernel, and a driver or an update waiting for a restart keeps waiting. `AllowTelemetry = 1` is Required,
+the lowest level Windows Pro honours; `0` is honoured by Enterprise and Education only. A domain or
+Intune policy that sets the same values wins over these.
+
+### When they take effect
+
+`StartMenuExperienceHost` is restarted at the end, so signed-in users see the List view at once;
+Windows starts it again on its own. The other per-user settings take effect at the next sign-in, fast
+startup at the next shutdown.
+
+The List view exists only in the redesigned Start menu; on a build that does not have it the value is
+written and has no effect.
 
 ## What it does not do
 
@@ -77,7 +120,7 @@ run the recipe again after one.
 | Code | Meaning |
 |---|---|
 | `0` | Something was removed or set — with `list`, something would be |
-| `1` | Nothing to change: no app of the list is here and the Start menu is already in List view |
+| `1` | Nothing to change: no app of the list is here and every setting is already in place |
 | `2` | Not a Windows 11 workstation, no elevated prompt, or a change failed; the console names it |
 
 ## Implementation
