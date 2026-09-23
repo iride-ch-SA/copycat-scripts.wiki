@@ -33,10 +33,11 @@ has to be in front of the machine between the first step and the last.
 | 10 | `cats install Drivers` | What that enumeration brought up |
 | 11 | `cats update Windows` | Everything else, run again after each restart until nothing is left |
 | 12 | `cats install Drivers` | Once more: Windows Update installs drivers of its own and brings devices up with them, and a pass with nothing to do says so and costs one enumeration |
-| 13 | `cats prepare Machine` | The random name, which takes effect at the restart it asks for |
-| 14 | `cats create Machine` | The hardware identifier, taken after that last restart, on the machine as it will be delivered |
-| 15 | `cats clean Wildcat background` | The wallpaper, drawn on a machine that by now carries its final name |
-| 16 | `cats clean Wildcat autologon off` | The last act, always: the machine stops signing itself in |
+| 13 | [`cats clean Microsoft.Windows`](Recipe-Microsoft.Windows) | The consumer apps off and the workplace settings on. **After** Windows Update, so nothing an update brings back is left behind; **before** the restart of the rename, at which the settings of the signed-in user and fast startup take effect. On anything but Windows 11 it refuses with an error and the chain carries on |
+| 14 | `cats prepare Machine` | The random name, which takes effect at the restart it asks for |
+| 15 | `cats create Machine` | The hardware identifier, taken after that last restart, on the machine as it will be delivered |
+| 16 | `cats clean Wildcat background` | The wallpaper, drawn on a machine that by now carries its final name |
+| 17 | `cats clean Wildcat autologon off` | The last act, always: the machine stops signing itself in |
 
 **The order matters.** Removing the VirtIO drivers before the real ones are installed leaves a machine
 without a network or a disk driver, and every step from 3 on needs the network that step 2 is there to
@@ -87,7 +88,7 @@ one source of truth for them.
 
 The chain restarts the machine several times — two restarts of its own plus whatever the drivers and
 Windows Update ask for — and without an automatic logon each one waits for an administrator to sign in.
-Step 1 switches it on with [`set-autologon.ps1`](PowerShell-Helpers) and step 15, the last of the
+Step 1 switches it on with [`set-autologon.ps1`](PowerShell-Helpers) and step 17, the last of the
 chain, switches it off. In between, [`cats resume`](cats-resume) **asserts it again before every
 restart it orders**, so a dozen restarts are a dozen assertions rather than one that has to survive
 them all. Only a chain that carries its own `autologon off` gets this: a chain that never asked for an
