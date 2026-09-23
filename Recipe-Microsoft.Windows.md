@@ -1,14 +1,28 @@
 # Recipe: Microsoft.Windows
 
 ```
+cats prepare Microsoft.Windows         :: shortcuts: cats prepare Windows, cats prepare win-updates
 cats update Microsoft.Windows          :: shortcut: cats update Windows
 cats clean Microsoft.Windows           :: shortcut: cats clean Windows
 cats clean Microsoft.Windows list
 ```
 
-Two verbs. `update` keeps Windows and its winget packages up to date, on any Windows the toolset runs
-on. `clean` is for Windows 11 workstations only, and is described from [Where it runs](#where-it-runs)
+Three verbs. `prepare` installs what `update` needs; `update` keeps Windows and its winget packages up
+to date. Both run on any Windows the toolset runs on. `clean` is for Windows 11 workstations only, and is described from [Where it runs](#where-it-runs)
 on.
+
+## prepare
+
+Once per machine, before the first `update`:
+
+```powershell
+Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force
+Install-Module PSWindowsUpdate -Force
+Set-PSRepository -Name 'PSGallery' -InstallationPolicy Trusted
+```
+
+Then it checks that `PSWindowsUpdate` is really available, with `Get-Module -ListAvailable`, and exits
+`0` if it is, `2` if it is not.
 
 ## update
 
@@ -28,7 +42,7 @@ restarts, and this step runs once more when an administrator signs in — until 
 ordered by Windows Update itself loses whatever step came after this one.
 
 `PSWindowsUpdate` must be present, otherwise step 3 says so and stops. Install it once with
-[`cats prepare win-updates`](cats-prepare).
+`cats prepare Windows`, see [prepare](#prepare).
 
 | Code | Meaning |
 |---|---|

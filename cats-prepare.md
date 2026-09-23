@@ -16,22 +16,21 @@ software — that is [`cats install`](cats-install).
 | [Cats.Utils](Recipe-Cats.Utils) | Disk Cleanup profile, widgets disabled, power saving reset. **Interactive** |
 | [Userlogin](Recipe-Userlogin) | `cats prepare Userlogin [<account>]` — writes the empty sign-in hook of the machine, or of one user |
 | [User](Recipe-User) | `cats prepare User <name> show\|hide` — shows or hides a local user on the sign-in screen |
+| [Microsoft.Windows](Recipe-Microsoft.Windows) | `cats prepare Microsoft.Windows` — NuGet and `PSWindowsUpdate`, what `cats update Windows` needs, once per machine |
 | [Machine](Recipe-Machine) | `cats prepare Machine` — gives the machine a random name `PC-XXXXXXXXX` and **reboots it at once** |
 | [WireGuard](Recipe-WireGuard) | `cats prepare WireGuard <name>\|users` — lets non-administrators start and stop the tunnels |
 
 ## Shortcuts
 
-### win-updates
+### Windows, win-updates
 
-Installs what `cats update Windows` needs:
-
-```powershell
-Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force
-Install-Module PSWindowsUpdate -Force
-Set-PSRepository -Name 'PSGallery' -InstallationPolicy Trusted
+```bat
+cats prepare Windows
+cats prepare win-updates
 ```
 
-Run once per machine, before the first `cats update Windows`.
+Both are the same as `cats prepare Microsoft.Windows`: they install what `cats update Windows` needs.
+`win-updates` is the older name and stays. Described in [Microsoft.Windows](Recipe-Microsoft.Windows).
 
 ### deploy-azure — gone
 
@@ -50,7 +49,7 @@ cats prepare Userlogin
 cats prepare Userlogin gianni@tenant.ch
 cats prepare WireGuard mario
 cats prepare WireGuard users
-cats prepare win-updates
+cats prepare Windows          :: or cats prepare win-updates, the older name
 cats prepare Machine
 ```
 

@@ -22,7 +22,7 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Machine](Recipe-Machine) | – | – | yes | yes | – | yes |
 | [Microsoft.Office](Recipe-Microsoft.Office) | yes | yes | – | – | – | – |
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | – | – | – | – | – | yes |
-| [Microsoft.Windows](Recipe-Microsoft.Windows) | – | yes | – | – | – | yes |
+| [Microsoft.Windows](Recipe-Microsoft.Windows) | – | yes | yes | – | – | yes |
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – | – |
 | [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – | – |
 | [Tenant365](Recipe-Tenant365) | – | – | – | – | yes | – |
