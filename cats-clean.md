@@ -27,6 +27,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | `dism-online` | `DISM /Online` component store: `/AnalyzeComponentStore`, then `/StartComponentCleanup /ResetBase`, then `/RestoreHealth` |
 | `network` | `ipconfig /release` + `/renew`, `/flushdns`, then every connection profile set to **Private** |
 | `win-updates` | Stops `wuauserv` and `bits`, empties `%windir%\SoftwareDistribution`, restarts them — **a restart is needed afterwards**, and it is asked for, not ordered |
+| `Windows` | The same as `cats clean Microsoft.Windows`, arguments included: `cats clean Windows list` |
 | `itadmin` | New password for the `itadmin` account, via the `User` recipe |
 
 **`cats clean win-updates` needs a restart, and asks for one rather than ordering it.** The Windows
@@ -89,6 +90,7 @@ cats clean User mario random
 cats clean Microsoft.Teams   :: every Teams off the machine, for every user
 cats clean Microsoft.Windows :: consumer apps off, workplace settings on, Windows 11 only
 cats clean Microsoft.Windows list :: what it would change, nothing changed
+cats clean Windows           :: the same, by its shortcut
 cats clean disks             :: cleanmgr, then a retrim of every volume that takes one
 cats clean disks list        :: which volumes the retrim would take, nothing removed
 cats clean tmp                :: logs and temporaries out, before a sysprep

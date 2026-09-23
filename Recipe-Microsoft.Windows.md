@@ -1,15 +1,47 @@
 # Recipe: Microsoft.Windows
 
 ```
-cats clean Microsoft.Windows
+cats update Microsoft.Windows          :: shortcut: cats update Windows
+cats clean Microsoft.Windows           :: shortcut: cats clean Windows
 cats clean Microsoft.Windows list
 ```
 
-Takes the consumer apps off a Windows 11 workstation and writes the settings a workplace wants: the
+Two verbs. `update` keeps Windows and its winget packages up to date, on any Windows the toolset runs
+on. `clean` is for Windows 11 workstations only, and is described from [Where it runs](#where-it-runs)
+on.
+
+## update
+
+Three steps, in order:
+
+1. `winget upgrade --all`, with package and source agreements accepted;
+2. `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force`;
+3. `ps\windows-update.ps1`: one pass of Windows Update, with `-IgnoreReboot`.
+
+**One pass never means "up to date".** Windows Update only shows what is left after a restart, so the
+helper answers `0` for nothing left to install, `1` for come back after a restart, and `2` when the
+module or the update service could not be used. On `1` the recipe exits `1` and calls
+[`cats resume`](cats-resume) `request again`: what is left of the chain is written down, the machine
+restarts, and this step runs once more when an administrator signs in — until a pass finds nothing.
+
+**The machine is not rebooted from under the caller.** `-AutoReboot` is not passed any more: a restart
+ordered by Windows Update itself loses whatever step came after this one.
+
+`PSWindowsUpdate` must be present, otherwise step 3 says so and stops. Install it once with
+[`cats prepare win-updates`](cats-prepare).
+
+| Code | Meaning |
+|---|---|
+| `0` | Nothing left to install |
+| `1` | A restart is needed, asked for through `cats resume`, and the step has to run again after it |
+| `2` | Windows Update could not be driven from here; the console names the reason |
+
+## clean
+
+`clean` takes the consumer apps off a Windows 11 workstation and writes the settings a workplace wants: the
 Start menu in List view and without recommendations, no promoted apps installed behind the user's
 back, no Bing results in search, no tips and nags, no advertising ID, no game recording, diagnostic
-data at Required, fast startup off. The recipe implements `clean` and nothing else. With `list` it says what it would change and
-changes nothing.
+data at Required, fast startup off. With `list` it says what it would change and changes nothing.
 
 ## Where it runs
 
@@ -115,7 +147,7 @@ user may reasonably work with: Photos, Snipping Tool, Calculator, Notepad, Paint
 A removed app can come back with a feature update of Windows, or from an Intune or Store assignment:
 run the recipe again after one.
 
-## Exit codes
+## Exit codes of clean
 
 | Code | Meaning |
 |---|---|
@@ -125,4 +157,5 @@ run the recipe again after one.
 
 ## Implementation
 
-`ps\clean-windows.ps1` — see [PowerShell helpers](PowerShell-Helpers).
+`ps\windows-update.ps1` for `update`, `ps\clean-windows.ps1` for `clean` — see
+[PowerShell helpers](PowerShell-Helpers).

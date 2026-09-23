@@ -564,7 +564,7 @@ windows-update.ps1 [-check] [-quiet]
 ```
 
 One pass of Windows Update through `PSWindowsUpdate`, installed with `-IgnoreReboot`, and an answer the
-caller can act on. Used by [`cats update Windows`](cats-update).
+caller can act on. Used by [`cats update Microsoft.Windows`](Recipe-Microsoft.Windows), which `cats update Windows` calls.
 
 Windows Update does not show everything it has in one go: a cumulative update installs, the machine
 restarts, and only then does the next one appear. So a single pass cannot say *this machine is up to
