@@ -14,6 +14,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | [Drivers](Recipe-Drivers) | `cats clean Drivers` — empties `C:\Admin\Drivers`, the folder stays and the installed drivers are not touched; `cats clean Drivers list` names what it would remove |
 | [Machine](Recipe-Machine) | `cats clean Machine` — the whole maintenance series of the machine itself: `disks`, `tmp`, `win-updates`, `dism-online`, `sfc`, the restart in the middle included |
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | `cats clean Microsoft.Teams` — removes every Teams on the machine, for every user |
+| [Microsoft.Windows](Recipe-Microsoft.Windows) | `cats clean Microsoft.Windows` — Windows 11 workstations only: the consumer apps off for every user, the Start menu in List view in every profile; `list` names what it would change |
 | [User](Recipe-User) | `cats clean User <name> [ask\|random]` — new password, account enabled, no expiry |
 
 ## Shortcuts
@@ -86,6 +87,8 @@ cats clean itadmin              :: new random password for itadmin, shown once
 cats clean itadmin ask          :: typed in instead of generated
 cats clean User mario random
 cats clean Microsoft.Teams   :: every Teams off the machine, for every user
+cats clean Microsoft.Windows :: consumer apps off, Start menu in List view, Windows 11 only
+cats clean Microsoft.Windows list :: what it would change, nothing changed
 cats clean disks             :: cleanmgr, then a retrim of every volume that takes one
 cats clean disks list        :: which volumes the retrim would take, nothing removed
 cats clean tmp                :: logs and temporaries out, before a sysprep

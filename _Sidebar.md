@@ -34,6 +34,7 @@
 * [Machine](Recipe-Machine)
 * [Microsoft.Office](Recipe-Microsoft.Office)
 * [Microsoft.Teams](Recipe-Microsoft.Teams)
+* [Microsoft.Windows](Recipe-Microsoft.Windows)
 * [Nvidia](Recipe-Nvidia)
 * [TeamViewerQS](Recipe-TeamViewerQS)
 * [Tenant365](Recipe-Tenant365)

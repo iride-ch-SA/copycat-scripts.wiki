@@ -22,6 +22,7 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Machine](Recipe-Machine) | – | – | yes | yes | – | yes |
 | [Microsoft.Office](Recipe-Microsoft.Office) | yes | yes | – | – | – | – |
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | – | – | – | – | – | yes |
+| [Microsoft.Windows](Recipe-Microsoft.Windows) | – | – | – | – | – | yes |
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – | – |
 | [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – | – |
 | [Tenant365](Recipe-Tenant365) | – | – | – | – | yes | – |
@@ -37,6 +38,6 @@ Where a package comes from:
 | Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, TeamViewerQS (winget as fallback) |
 | CopyCats storage bucket | Acronis.Agent, G360.Support |
 | Already on disk | Drivers, from whatever is under `C:\Admin\Drivers` |
-| No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, Cats.Wildcat, Machine, Microsoft.Teams, Tenant365, User, Userlogin |
+| No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, Cats.Wildcat, Machine, Microsoft.Teams, Microsoft.Windows, Tenant365, User, Userlogin |
 
 To add one of your own, see [Writing a recipe](Writing-a-recipe).

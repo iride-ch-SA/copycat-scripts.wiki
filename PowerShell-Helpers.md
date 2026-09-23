@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The twenty scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
+The twenty-one scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
 `-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -355,6 +355,24 @@ failed — so the recipe can tell an already clean machine from a failure. It re
 elevated prompt, and it prints its progress through `Write-Host` with colours rather than escape
 sequences, because `msiexec` and the Squirrel uninstaller are free to leave the console's
 virtual-terminal mode off when they return.
+
+## clean-windows.ps1
+
+```
+clean-windows.ps1 [-List]
+```
+
+Removes a fixed list of consumer apps for all users together with their provisioned copies, and sets
+`AllAppsViewMode = 2` — the All section of the Start menu in List view — in the default profile and in
+every user profile, loading with `reg load` the hives of users who are not signed in. Refuses to run
+unless `InstallationType` is `Client` and the build is 22000 or later. With `-List` it reports and
+changes nothing. Used by [`cats clean Microsoft.Windows`](Recipe-Microsoft.Windows), where the list and
+its reasons are written down.
+
+Exits `0` when something was changed (or, with `-List`, would be), `1` when there was nothing to change
+and `2` when the machine is not a Windows 11 workstation, the prompt is not elevated or a change failed.
+The hives are read and written with `reg.exe`, not through the registry provider, whose open handles
+would make `reg unload` fail.
 
 ## driver-scan.ps1
 
