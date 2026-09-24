@@ -27,7 +27,7 @@ Installs the edge node. **It needs an elevated prompt** and refuses to start wit
    - reads `Region` and `SystemKey` from `C:\Admin\Others\papercut-hive.json` — `OrgId` and `UserKey`
      are not needed here — and stops if either is empty;
    - downloads the installer into `C:\Admin\Installers` if it is missing;
-   - runs `papercut-hive.exe /VERYSILENT /region="…" /systemKey="…"`. The key goes from the file to the
+   - runs `papercut-hive.exe /VERYSILENT /region=… /systemkey="…"`, the form of the edge node command in the admin console. The key goes from the file to the
      installer without crossing a `cmd` command line, and is never written on the console.
 
 **On a new machine the first run stops halfway, on purpose**: `prepare` has only just written the JSON
