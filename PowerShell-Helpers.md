@@ -625,6 +625,7 @@ took it, and `2` when it cannot work — no elevation, or no `Optimize-Volume` o
 
 ```
 papercut-hive.ps1 [-Config <json>] [-Installer <exe>] [-InstallerUrl <url>] [-Timeout <seconds>] [-Restart]
+papercut-hive.ps1 -Fetch [-Installer <exe>] [-InstallerUrl <url>]
 ```
 
 Installs the PaperCut Hive print client for the user who runs it and links it to that user's UPN, each
@@ -633,6 +634,13 @@ where [`cats prepare PaperCut.Hive`](Recipe-PaperCut.Hive) puts it; the page of 
 the steps and the key file. It runs as the user, never as SYSTEM: the client is per user and SYSTEM has
 no UPN.
 
+- **`-Fetch`** only makes sure the installer is there, downloading it if it is not, in any context and
+  without the key file. It is what `cats prepare PaperCut.Hive` calls. Exits `0` or `6`.
+- **Finding the edge node**: a user may be refused a look at the service, and `Get-Service` then
+  answers *access denied* as a terminating error that `-ErrorAction` does not silence. So it is not
+  used: the edge node is looked for as `C:\Program Files\PaperCut Hive\pc-edgenode-service.exe`, as the
+  key `HKLM\SYSTEM\CurrentControlSet\Services\pc-edgenode-service`, and as a running
+  `pc-edgenode-service` process, each probe in a `try` of its own, and one is enough.
 - **Waiting for the installer**: `Start-Process -PassThru` and `WaitForExit()`, not `-Wait`, which
   also waits for every process the installer starts — the print client among them, which does not end.
   The installer's exit code is checked, then the client executable is awaited for `-Timeout` seconds

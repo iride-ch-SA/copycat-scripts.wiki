@@ -7,7 +7,7 @@ cats prepare PaperCut.Hive
 Readies a machine for the **PaperCut Hive print client**, which is then installed and linked **per
 user, at sign-in**, by [`ps\papercut-hive.ps1`](PowerShell-Helpers#papercut-hiveps1). The recipe
 installs nothing itself: it writes the file that holds the keys of the customer and the line that runs
-the script at every sign-in.
+the script at every sign-in, and makes sure the installer is on the machine.
 
 ## Before you start
 
@@ -42,6 +42,11 @@ the script at every sign-in.
 
    preceded by an empty line, so that it is not glued to a last line saved without a line break. A
    file that already names `papercut-hive.ps1` is left alone, so running the recipe twice adds nothing.
+5. Makes sure `C:\Admin\Installers\papercut-hive.exe` is there, downloading it from the CopyCats bucket
+   if it is not, so that the first sign-in does not wait for it. The download is done by the script
+   itself, `papercut-hive.ps1 -Fetch`: the address and the way it is fetched live in one place, and the
+   script fetches it again at sign-in if it has gone missing since. A failed download is reported and
+   exits `2`; the JSON and the sign-in line are in place all the same.
 
 ## Filling in the keys
 
