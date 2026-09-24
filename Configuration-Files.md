@@ -20,6 +20,8 @@ override, where one is supported, lives in `C:\Admin\Others` and takes precedenc
   [configuration scripts](Scripts-Configuration) page.
 * **Sign-in**: `C:\Admin\Others\<username>.bat` and `C:\Admin\Others\userlogin.bat` are called by
   [`userlogin.bat`](Scripts-Deployment) if present.
+* **PaperCut Hive**: `C:\Admin\Others\papercut-hive.json`, the keys of the customer, written empty by
+  [`cats prepare PaperCut.Hive`](Recipe-PaperCut.Hive) and filled in by hand.
 
 A per-user `.bgi` may also be added to `config\` itself — `itadmin.bgi` is the example — but that is a
 change to the repository and therefore reaches every machine.

@@ -14,6 +14,7 @@ software — that is [`cats install`](cats-install).
 | [Cats.AdminFolders](Recipe-Cats.AdminFolders) | Creates `C:\Admin` and `Apps`, `Drivers`, `Installers`, `Others` |
 | [Cats.Scripts](Recipe-Cats.Scripts) | Updates the scripts, then adds `C:\Admin\Scripts` to the **system** PATH |
 | [Cats.Utils](Recipe-Cats.Utils) | Disk Cleanup profile, widgets disabled, power saving reset. **Interactive** |
+| [PaperCut.Hive](Recipe-PaperCut.Hive) | `cats prepare PaperCut.Hive` — the empty key file of the customer and the sign-in line that installs and links the print client |
 | [Userlogin](Recipe-Userlogin) | `cats prepare Userlogin [<account>]` — writes the empty sign-in hook of the machine, or of one user |
 | [User](Recipe-User) | `cats prepare User <name> show\|hide` — shows or hides a local user on the sign-in screen |
 | [Microsoft.Windows](Recipe-Microsoft.Windows) | `cats prepare Microsoft.Windows` — NuGet and `PSWindowsUpdate`, what `cats update Windows` needs, once per machine |

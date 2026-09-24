@@ -36,6 +36,7 @@
 * [Microsoft.Teams](Recipe-Microsoft.Teams)
 * [Microsoft.Windows](Recipe-Microsoft.Windows)
 * [Nvidia](Recipe-Nvidia)
+* [PaperCut.Hive](Recipe-PaperCut.Hive)
 * [TeamViewerQS](Recipe-TeamViewerQS)
 * [Tenant365](Recipe-Tenant365)
 * [User](Recipe-User)

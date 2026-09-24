@@ -1,7 +1,7 @@
 # PowerShell helpers
 
-The twenty-one scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
-`-noprofile -executionpolicy bypass`, never directly by an operator, but knowing what they do explains
+The twenty-two scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
+`-noprofile -executionpolicy bypass` — or, for `papercut-hive.ps1`, by the sign-in script a recipe prepares —, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
 Every one of them declares `[CmdletBinding()]` and carries a `trap`: an argument a script does not
@@ -620,3 +620,32 @@ exercised from a machine that is not Windows.
 
 Exits `0` when at least one volume was retrimmed, `1` when there was no volume to retrim or not one
 took it, and `2` when it cannot work — no elevation, or no `Optimize-Volume` on the machine.
+
+## papercut-hive.ps1
+
+```
+papercut-hive.ps1 [-Config <json>] [-Installer <exe>] [-InstallerUrl <url>] [-Timeout <seconds>] [-Restart]
+```
+
+Installs the PaperCut Hive print client for the user who runs it and links it to that user's UPN, each
+step only when it is missing, so it can run at every sign-in. Called from `C:\Admin\Others\userlogin.bat`,
+where [`cats prepare PaperCut.Hive`](Recipe-PaperCut.Hive) puts it; the page of the recipe describes
+the steps and the key file. It runs as the user, never as SYSTEM: the client is per user and SYSTEM has
+no UPN.
+
+- **Waiting for the installer**: `Start-Process -PassThru` and `WaitForExit()`, not `-Wait`, which
+  also waits for every process the installer starts — the print client among them, which does not end.
+  The installer's exit code is checked, then the client executable is awaited for `-Timeout` seconds
+  (120 by default).
+- **Downloading it**: to `<installer>.download`, renamed once complete, so a download cut short leaves
+  no truncated installer in `C:\Admin\Installers` for the next user.
+- **Native commands** (`whoami`, `pc-print-client-service.exe`) run with `ErrorActionPreference`
+  `Continue`: under `Stop`, Windows PowerShell 5.1 turns what they write to standard error into a
+  terminating error, and an account with no UPN would end on the trap instead of on its own code.
+- **No key is written to the console.**
+
+Exits `0` installed and linked, whether or not anything had to be done; `1` no edge node on the
+machine; `2` the installation failed; `3` no UPN for the user, a local account; `4` the link was not
+written; `5` the key file is missing or incomplete; `6` the installer is missing and the download
+failed; `7` it runs as SYSTEM; `8` an unexpected error, named on the console with its line.
+
