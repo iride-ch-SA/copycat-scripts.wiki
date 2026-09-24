@@ -626,6 +626,7 @@ took it, and `2` when it cannot work — no elevation, or no `Optimize-Volume` o
 ```
 papercut-hive.ps1 [-Config <json>] [-Installer <exe>] [-InstallerUrl <url>] [-Timeout <seconds>] [-Restart]
 papercut-hive.ps1 -Fetch [-Installer <exe>] [-InstallerUrl <url>]
+papercut-hive.ps1 -EdgeNode [-Config <json>] [-Installer <exe>] [-InstallerUrl <url>] [-EdgeTimeout <seconds>]
 ```
 
 Installs the PaperCut Hive print client for the user who runs it and links it to that user's UPN, each
@@ -636,6 +637,12 @@ no UPN.
 
 - **`-Fetch`** only makes sure the installer is there, downloading it if it is not, in any context and
   without the key file. It is what `cats prepare PaperCut.Hive` calls. Exits `0` or `6`.
+- **`-EdgeNode`** installs the edge node instead, from an elevated prompt, with the `Region` and
+  `SystemKey` of the key file; it is what [`cats install PaperCut.Hive`](Recipe-PaperCut.Hive) calls.
+  Once the edge node is there, an installer still running 30 seconds later is stopped, as PaperCut
+  advises; one still running after `-EdgeTimeout` seconds (600) is stopped and is a failure. Exits `0`
+  when the edge node is there, installed now or before, `2` the installation failed, `5` and `6` as
+  below, `9` the prompt is not elevated.
 - **Finding the edge node**: a user may be refused a look at the service, and `Get-Service` then
   answers *access denied* as a terminating error that `-ErrorAction` does not silence. So it is not
   used: the edge node is looked for as `C:\Program Files\PaperCut Hive\pc-edgenode-service.exe`, as the
