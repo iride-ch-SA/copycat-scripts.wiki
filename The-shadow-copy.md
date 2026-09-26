@@ -47,6 +47,13 @@ behaves exactly as it did before.
 * The update reaches the run that pulled it only from the **next** command on. Inside a chain of
   `cats resume` that is not a loss: the step after a restart is started by the scheduled task, which
   points at `CATS_ROOT` and therefore runs the new code.
+* **The window that pulled keeps the old copy.** `cats.bat` has no `setlocal`, so `CATS_HOME` stays
+  set in the `cmd` window once the run is over, and every `cats` typed there afterwards goes on
+  reading the copy taken before the pull. When a pull has brought something new, the run ends by
+  saying so and asking `Close this window now? [Y/n]`: Enter closes it, `n` keeps it — on the old
+  code. Only the outermost `cats` of a window someone types into asks: not a nested run, not a
+  chain step started by the resume task, not a `cmd /c`, such as `cats` run from PowerShell, which
+  leaves nothing behind. A pull that found nothing new, or failed, asks nothing.
 * `cats update Scripts reset` now really deletes the folder: before, `rmdir` could not remove the
   files that were being run from it. That cuts both ways, so the recipe was reordered — it clones into
   `C:\Admin\Scripts.new` first and renames over the old tree only once the clone is on disk, because

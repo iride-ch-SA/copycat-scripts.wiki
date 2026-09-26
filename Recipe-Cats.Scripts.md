@@ -34,6 +34,11 @@ know about it are on [the shadow copy](The-shadow-copy) — in particular that t
 the next command on, and that the one pull that cannot be safe is the one bringing this mechanism to
 a machine without it, which is done with `git -C C:\Admin\Scripts pull`.
 
+When the pull brought new commits — `HEAD` before and after differ — or after a `reset`, the recipe
+sets `CATS_SCRIPTS_PULLED`, and at the end of the run `cats.bat` warns that the window still runs the
+copy taken before the update and asks `Close this window now? [Y/n]`, Enter meaning yes. Who is asked
+and who is not is on [the shadow copy](The-shadow-copy).
+
 ```bat
 cats update Scripts reset
 ```
