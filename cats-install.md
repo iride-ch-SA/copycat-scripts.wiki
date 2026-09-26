@@ -39,9 +39,9 @@ Plain winget aliases:
 | `intelDASA` | `Intel.IntelDriverAndSupportAssistant` |
 | `gDrive` | `Google.GoogleDrive` |
 | `qGIS` | `OSGeo.QGIS_LTR` |
-| `WindowsApp` | `Microsoft.WindowsApp --scope machine` (Windows App / Remote Desktop, provisioned for every user) |
 
-Aliases of recipes: `GWSMO` → `Google.GWSMO`, `Acrobat` → `Adobe.Acrobat.Reader`.
+Aliases of recipes: `GWSMO` → `Google.GWSMO`, `Acrobat` → `Adobe.Acrobat.Reader`, `WindowsApp` →
+[`Microsoft.WindowsApp`](Recipe-Microsoft.WindowsApp).
 
 ## Anything else goes to winget
 

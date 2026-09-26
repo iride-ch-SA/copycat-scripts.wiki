@@ -23,6 +23,7 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Microsoft.Office](Recipe-Microsoft.Office) | yes | yes | – | – | – | – |
 | [Microsoft.Teams](Recipe-Microsoft.Teams) | – | – | – | – | – | yes |
 | [Microsoft.Windows](Recipe-Microsoft.Windows) | – | yes | yes | – | – | yes |
+| [Microsoft.WindowsApp](Recipe-Microsoft.WindowsApp) | yes | – | – | – | – | – |
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – | – |
 | [PaperCut.Hive](Recipe-PaperCut.Hive) | yes | – | yes | – | – | – |
 | [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – | – |
@@ -35,7 +36,7 @@ Where a package comes from:
 
 | Source | Recipes |
 |---|---|
-| winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only), WireGuard |
+| winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only), Microsoft.WindowsApp, WireGuard |
 | Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, TeamViewerQS (winget as fallback) |
 | CopyCats storage bucket | Acronis.Agent, G360.Support, PaperCut.Hive |
 | Already on disk | Drivers, from whatever is under `C:\Admin\Drivers` |

@@ -664,3 +664,32 @@ machine; `2` the installation failed; `3` no UPN for the user, a local account; 
 written; `5` the key file is missing or incomplete; `6` the installer is missing and the download
 failed; `7` it runs as SYSTEM; `8` an unexpected error, named on the console with its line.
 
+
+## windowsapp.ps1
+
+```
+windowsapp.ps1 [-Name <package>] [-Family <family name>]
+windowsapp.ps1 -Machine [-Name <package>] [-Family <family name>] [-DefaultProfile <folder>]
+```
+
+Windows App for every user of the machine, in two halves, like `papercut-hive.ps1`.
+
+- **`-Machine`**, from an elevated prompt, is what [`cats install WindowsApp`](Recipe-Microsoft.WindowsApp)
+  calls after winget. It checks with `Get-AppxProvisionedPackage -Online` that the package is
+  provisioned, and provisions it itself if it is not — winget, finding the app already registered for
+  the administrator, upgrades it instead, and an upgrade with nothing newer provisions nothing. The
+  package is on the machine then, so it is provisioned by its family name with
+  `PackageManager.ProvisionPackageForAllUsersAsync`, the call winget makes, and nothing is downloaded.
+  That is a WinRT call, which Windows PowerShell reaches and PowerShell 7 does not. Then it pins the app
+  to the taskbar of new profiles (below). Exits `0` provisioned and pinned, `2` not provisioned, `4`
+  provisioned but not pinned, `8` an unexpected error, `9` the prompt is not elevated.
+- **Without `-Machine`**, at every sign-in, as the user: if the app is not registered for the user it
+  registers it from the package on the machine, `Add-AppxPackage -RegisterByFamilyName -MainPackage`,
+  with no administrator and no download. It does not install the app per user with winget. Exits `0`
+  registered, now or before, `2` not registered, `7` it runs as SYSTEM, `8` an unexpected error.
+- **The taskbar pin**: a `taskbar:UWA` element in `LayoutModification.xml` of the Default profile,
+  `AppData\Local\Microsoft\Windows\Shell`, which Windows 11 reads at the first sign-in of a new profile.
+  No `PinListPlacement`, so the default pins stay and the app comes after them. The AppUserModelID is
+  read from the `AppxManifest.xml` of the package on the machine, not written by hand. A file already
+  there is not replaced: the pin is added to each of its pin lists, and the original is kept once as
+  `LayoutModification.xml.cats-bak`; a file that is not a `LayoutModificationTemplate` is left alone.
