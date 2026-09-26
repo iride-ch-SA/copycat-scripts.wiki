@@ -2,6 +2,7 @@
 
 ```
 cats clean Wildcat
+cats clean Wildcat vm
 cats clean Wildcat virtio
 cats clean Wildcat gpu
 cats clean Wildcat restart
@@ -138,6 +139,30 @@ candidate — and **never one a present device is running on**: the inf each dev
 the device, and a package on that list is named and left alone, which keeps a machine still running on
 the Proxmox image standing. No `/force`, so a package pnputil refuses to remove stays.
 
+## A Wild Cat that stays a virtual machine
+
+On a Proxmox virtual machine the VirtIO drivers are the disk, the network and the guest agent the
+machine runs on. `cats clean Wildcat vm` is the chain for it: the same chain without what is for real
+hardware only.
+
+| Left out | Why |
+|---|---|
+| `clean Wildcat virtio` | It would take out the drivers the machine stands on |
+| `prepare Drivers infpack yes` | It reads the vendor catalogue of a board a virtual machine does not have |
+| Intel DSA, in `clean Wildcat gpu` | The processor is the host's and the chipset is emulated: there is nothing for it to look after |
+
+NVIDIA stays: a GPU passed through to the guest is a real card and wants its driver. Step 5 is
+`clean Wildcat rechain vm`, so the tail written again after the restart is the one of this form.
+
+Typing the plain form on a virtual machine is the easy mistake, so the recipe looks for itself. A QEMU or
+KVM machine is recognised by the SMBIOS Proxmox hands the guest — manufacturer `QEMU`, model
+`Standard PC` — and there `virtio` refuses and removes nothing, whoever typed it, `gpu` skips Intel DSA,
+and opening the plain chain prints a warning naming `vm`. Opening `vm` on a machine that does not look
+virtual warns the other way. The chain is never switched for the operator: which one runs is what was
+typed. A virtual machine with SMBIOS values written by hand is not recognised, and is taken for real
+hardware, as before. Both forms open with the same origin, so opening one over what is left of the other
+replaces it without a question.
+
 ## The sub commands
 
 `virtio`, `gpu`, `restart`, `rechain`, `background` and `autologon` are steps of the chain that are not
@@ -152,6 +177,7 @@ flag and returns. The restart is `cats-resume`'s to order, so outside a chain no
 ```bat
 cats clean Wildcat            :: the whole chain, restarts included
 cats clean Cats.Wildcat       :: the same thing
+cats clean Wildcat vm         :: the chain for a Wild Cat that stays a Proxmox virtual machine
 cats clean Wildcat virtio     :: the VirtIO removal alone
 cats clean Wildcat gpu        :: the Intel and NVIDIA detection alone
 cats clean Wildcat restart    :: ask for a restart and nothing else

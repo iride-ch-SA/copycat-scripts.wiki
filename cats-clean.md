@@ -100,6 +100,7 @@ cats clean network
 cats clean Drivers            :: the driver library emptied, installed drivers untouched
 cats clean Drivers list       :: what it would remove, nothing removed
 cats clean Wildcat            :: the post-deploy chain, restarts included
+cats clean Wildcat vm         :: the same, for a Wild Cat that stays a Proxmox virtual machine
 cats clean Machine            :: disks, tmp, win-updates, dism-online, sfc, restart included
 ```
 
