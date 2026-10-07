@@ -20,9 +20,6 @@ the first step installs the drivers, the network card among them — so a tool t
 moment is a tool that is not there. It also gets no `set-permissions`, unlike BgInfo: BgInfo runs at
 the logon of every user, Autologon is for an administrator.
 
-The Snap Deploy agent is not part of this list: install it where it is wanted with
-`cats install Acronis.Agent`, see [Acronis.Agent](Recipe-Acronis.Agent).
-
 ## prepare
 
 Three machine settings, in this order:

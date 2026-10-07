@@ -11,11 +11,10 @@ recipe, `Cats.`-prefixed recipe, shortcut, and finally winget.
 
 | Recipe | Installs |
 |---|---|
-| [Acronis.Agent](Recipe-Acronis.Agent) | Acronis Snap Deploy Agent |
 | [Adobe.Acrobat.Reader](Recipe-Adobe.Acrobat.Reader) | Acrobat Reader, 32 or 64 bit as the machine requires |
 | [BgInfo](Recipe-BgInfo) | Sysinternals BgInfo into `C:\Admin\Apps`, runnable by all users |
 | [Cats.Base](Recipe-Cats.Base) | Chrome, Firefox, VLC, Acrobat Reader |
-| [Cats.Utils](Recipe-Cats.Utils) | BgInfo and the Acronis agent |
+| [Cats.Utils](Recipe-Cats.Utils) | BgInfo and Autologon |
 | [Drivers](Recipe-Drivers) | The drivers this machine is missing, out of the packages under `C:\Admin\Drivers` |
 | [G360.Support](Recipe-G360.Support) | The G360 support tool plus its desktop shortcut |
 | [Google.GWSMO](Recipe-Google.GWSMO) | Google Workspace Sync for Microsoft Outlook |
@@ -86,7 +85,7 @@ WINGET    : Call cats install again with one exact Id from the Id column
 
 ## Recipes that do not use winget
 
-`Acronis.Agent`, `Google.GWSMO`, `G360.Support`, `HPSA9`, `LibreOffice` and `Nvidia` download their own
+`Google.GWSMO`, `G360.Support`, `HPSA9`, `LibreOffice` and `Nvidia` download their own
 installer from the vendor or from the CopyCats storage bucket. `LibreOffice` and `Nvidia` resolve the
 current version and its address first, through a [PowerShell helper](PowerShell-Helpers), because
 neither vendor publishes an evergreen URL. `TeamViewerQS` downloads from the vendor and falls back to winget

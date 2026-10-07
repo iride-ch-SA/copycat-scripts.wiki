@@ -43,11 +43,6 @@ Computes the SHA-256 of the file with `certutil` and writes it to `<name>.hash` 
 `.hash` already exists it **verifies** instead, and reports match or mismatch. Ends with `pause`, so it
 is meant to be run interactively.
 
-## do-acronis-hash.bat
-
-Finds the first `.tib` file in `A:\` and runs `hasher.bat` on it — the integrity check of an Acronis
-image on removable media. Exits silently if there is no `.tib`.
-
 ## cmda.bat
 
 `cmda` opens a new `cmd` window as Administrator (`Start-Process cmd -Verb RunAs`). The one script that

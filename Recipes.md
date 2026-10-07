@@ -6,7 +6,6 @@ that does not implement the verb it is given exits `2` and does nothing.
 
 | Recipe | install | update | prepare | create | deploy | clean |
 |---|:--:|:--:|:--:|:--:|:--:|:--:|
-| [Acronis.Agent](Recipe-Acronis.Agent) | yes | – | – | – | – | – |
 | [Adobe.Acrobat.Reader](Recipe-Adobe.Acrobat.Reader) | yes | – | – | – | – | – |
 | [BgInfo](Recipe-BgInfo) | yes | – | – | – | – | – |
 | [Cats.AdminFolders](Recipe-Cats.AdminFolders) | – | – | yes | – | – | – |
@@ -38,7 +37,7 @@ Where a package comes from:
 |---|---|
 | winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only), Microsoft.WindowsApp, WireGuard |
 | Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, TeamViewerQS (winget as fallback) |
-| CopyCats storage bucket | Acronis.Agent, G360.Support, PaperCut.Hive |
+| CopyCats storage bucket | G360.Support, PaperCut.Hive |
 | Already on disk | Drivers, from whatever is under `C:\Admin\Drivers` |
 | No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, Cats.Wildcat, Machine, Microsoft.Teams, Microsoft.Windows, Tenant365, User, Userlogin |
 

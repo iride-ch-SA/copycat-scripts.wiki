@@ -18,7 +18,6 @@
 **Recipes**
 
 * [Recipe index](Recipes)
-* [Acronis.Agent](Recipe-Acronis.Agent)
 * [Adobe.Acrobat.Reader](Recipe-Adobe.Acrobat.Reader)
 * [BgInfo](Recipe-BgInfo)
 * [Cats.AdminFolders](Recipe-Cats.AdminFolders)
