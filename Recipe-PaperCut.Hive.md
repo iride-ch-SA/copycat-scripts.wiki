@@ -103,8 +103,11 @@ Until the four values are there, the script says which ones are missing at every
    publishes no public download of its own: the file comes from the admin console.
 2. **Links the client** to the UPN of the user, read with `whoami /upn`, through
    `pc-print-client-service.exe command link-with-email <systemkey> <upn> <region>`. A linked client is
-   recognised by `data\config\userclient.ident`. The client is not restarted: the link takes effect
-   without it. `-Restart` restarts it the way PaperCut documents it.
+   recognised by `data\config\userclient.ident`.
+3. **Restarts the client** once the link is written, the way PaperCut documents it: stop
+   `pc-print-client`, start `pc-print-client.exe`. A running client picks the link up only after a
+   restart; without it the tray may show the user as connected while the first print still opens the
+   sign-in page of the client on `127.0.0.1`, as for an unlinked client. `-NoRestart` leaves it alone.
 
 A local account has no UPN, so it is installed and not linked (exit `3`). The exit codes are listed on
 [PowerShell helpers](PowerShell-Helpers#papercut-hiveps1).

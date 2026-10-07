@@ -624,7 +624,7 @@ took it, and `2` when it cannot work — no elevation, or no `Optimize-Volume` o
 ## papercut-hive.ps1
 
 ```
-papercut-hive.ps1 [-Config <json>] [-Installer <exe>] [-InstallerUrl <url>] [-Timeout <seconds>] [-Restart]
+papercut-hive.ps1 [-Config <json>] [-Installer <exe>] [-InstallerUrl <url>] [-Timeout <seconds>] [-NoRestart]
 papercut-hive.ps1 -Fetch [-Installer <exe>] [-InstallerUrl <url>]
 papercut-hive.ps1 -EdgeNode [-Config <json>] [-Installer <exe>] [-InstallerUrl <url>] [-EdgeTimeout <seconds>]
 ```
@@ -657,6 +657,9 @@ no UPN.
 - **Native commands** (`whoami`, `pc-print-client-service.exe`) run with `ErrorActionPreference`
   `Continue`: under `Stop`, Windows PowerShell 5.1 turns what they write to standard error into a
   terminating error, and an account with no UPN would end on the trap instead of on its own code.
+- **After the link** the print client is restarted, as PaperCut prescribes: a running client picks the
+  link up only after a restart. `-NoRestart` skips it. A non-zero answer of `link-with-email` with
+  `userclient.ident` written all the same is reported as a warning.
 - **No key is written to the console.**
 
 Exits `0` installed and linked, whether or not anything had to be done; `1` no edge node on the
