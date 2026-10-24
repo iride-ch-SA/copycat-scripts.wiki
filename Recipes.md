@@ -24,6 +24,7 @@ that does not implement the verb it is given exits `2` and does nothing.
 | [Microsoft.Windows](Recipe-Microsoft.Windows) | – | yes | yes | – | – | yes |
 | [Microsoft.WindowsApp](Recipe-Microsoft.WindowsApp) | yes | – | – | – | – | – |
 | [Nvidia](Recipe-Nvidia) | yes | – | – | – | – | – |
+| [OnlyOffice](Recipe-OnlyOffice) | yes | – | – | – | – | – |
 | [PaperCut.Hive](Recipe-PaperCut.Hive) | yes | – | yes | – | – | – |
 | [TeamViewerQS](Recipe-TeamViewerQS) | yes | – | – | – | – | – |
 | [Tenant365](Recipe-Tenant365) | – | – | – | – | yes | – |
@@ -36,7 +37,7 @@ Where a package comes from:
 | Source | Recipes |
 |---|---|
 | winget | Adobe.Acrobat.Reader, BgInfo, Cats.Base, Microsoft.Office (deployment tool only), Microsoft.WindowsApp, WireGuard |
-| Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, TeamViewerQS (winget as fallback) |
+| Vendor download | Google.GWSMO, HPSA9, LibreOffice, Nvidia, OnlyOffice, TeamViewerQS (winget as fallback) |
 | CopyCats storage bucket | G360.Support, PaperCut.Hive |
 | Already on disk | Drivers, from whatever is under `C:\Admin\Drivers` |
 | No download | Cats.AdminFolders, Cats.Scripts, Cats.Utils, Cats.Wildcat, Machine, Microsoft.Teams, Microsoft.Windows, Tenant365, User, Userlogin |

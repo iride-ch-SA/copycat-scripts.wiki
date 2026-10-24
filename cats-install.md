@@ -22,6 +22,7 @@ recipe, `Cats.`-prefixed recipe, shortcut, and finally winget.
 | [LibreOffice](Recipe-LibreOffice) | The current LibreOffice release, in the language the machine is used in |
 | [Microsoft.Office](Recipe-Microsoft.Office) | Microsoft 365 Apps through the Office Deployment Tool |
 | [Nvidia](Recipe-Nvidia) | The current NVIDIA display driver for the GPU present, and NVIDIA App |
+| [OnlyOffice](Recipe-OnlyOffice) | The current ONLYOFFICE Desktop Editors, in the language the machine is used in |
 | [PaperCut.Hive](Recipe-PaperCut.Hive) | The PaperCut Hive edge node, from an elevated prompt, after `cats prepare PaperCut.Hive` unless `noprepare` is given |
 | [TeamViewerQS](Recipe-TeamViewerQS) | TeamViewer QuickSupport for every user of the machine |
 | [WireGuard](Recipe-WireGuard) | WireGuard from winget. `cats prepare WireGuard` is what opens it to non-administrators |
@@ -85,9 +86,10 @@ WINGET    : Call cats install again with one exact Id from the Id column
 
 ## Recipes that do not use winget
 
-`Google.GWSMO`, `G360.Support`, `HPSA9`, `LibreOffice` and `Nvidia` download their own
+`Google.GWSMO`, `G360.Support`, `HPSA9`, `LibreOffice`, `Nvidia` and `OnlyOffice` download their own
 installer from the vendor or from the CopyCats storage bucket. `LibreOffice` and `Nvidia` resolve the
 current version and its address first, through a [PowerShell helper](PowerShell-Helpers), because
-neither vendor publishes an evergreen URL. `TeamViewerQS` downloads from the vendor and falls back to winget
+neither vendor publishes an evergreen URL; `OnlyOffice` reads the version from the feed of the editors'
+own updater, so that it can tell whether the machine already has it. `TeamViewerQS` downloads from the vendor and falls back to winget
 only if that download produced no executable. `HPSA9` has **no** winget fallback: no manifest for HP
 Support Assistant exists in `microsoft/winget-pkgs`, only unfulfilled package requests.

@@ -284,6 +284,20 @@ go to the URL: it goes through `tdf-fetch.ps1` below. `URL` is still emitted, an
 appear in TDF's download page, because that is what proves the version and the architecture are
 published, and it is the address to give a human when a download fails.
 
+## onlyoffice-fetch.ps1
+
+```
+onlyoffice-fetch.ps1 -Out <folder> [-Lang <culture>]
+```
+
+Lookup, decision and download for [`cats install OnlyOffice`](Recipe-OnlyOffice) in one call. It reads
+`appcast.json`, the feed the editors' own updater reads, for the current version and the MSI of this
+machine's architecture with its MD5; prints `VERSION`, `OSUICULTURE` and `LOCALE`, then `INSTALLED`
+and `CURRENT=1` when that version is already on the machine, in which case nothing is downloaded.
+Otherwise it downloads from `download.onlyoffice.com`, then from GitHub, checks the MD5 against the
+feed and the Authenticode signer against **Ascensio System SIA**, and prints `FILE`, `SOURCE` and
+`FETCHED` — or `ERROR` and exit `2`, with a `NOTE` line for each source that failed.
+
 ## wireguard-operators.ps1
 
 ```
