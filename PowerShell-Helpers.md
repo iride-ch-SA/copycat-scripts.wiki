@@ -224,8 +224,10 @@ command line.
 
 * `ask` — reads the password twice with a masked prompt and compares the two;
 * `random` — generates 16 characters over lowercase, uppercase, digits and specials, **shows it once**
-  and clears the console immediately afterwards. It is stored nowhere: copy it into the password manager
-  before pressing Enter;
+  under the host name of the machine and clears the console immediately afterwards. The host name is
+  the one in `HKLM\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName`, the name after the next
+  restart, as in `set-autologon.ps1`; a rename still pending is pointed out. The password is stored
+  nowhere: copy both into the password manager before pressing Enter;
 * `-create` — creates the account instead of only setting the password;
 * `-force` — proceeds even when PowerShell transcription is enabled.
 

@@ -78,7 +78,7 @@ normalisation instead of being dropped with the argument that carried it.
 | Keyword | Behaviour |
 |---|---|
 | `ask` | The password is typed twice, never shown, and compared. Nothing is written anywhere |
-| `random` | A 16-character password is generated — lowercase, uppercase, digits, specials — **shown once** and kept nowhere. Copy it into the password manager before pressing Enter: the console is cleared straight afterwards |
+| `random` | A 16-character password is generated — lowercase, uppercase, digits, specials — **shown once** and kept nowhere, under the host name of the machine — the name it will have after the next restart, with a note when a rename is still pending. Copy both into the password manager before pressing Enter: the console is cleared straight afterwards |
 | *(a literal password)* | Still accepted for compatibility, with a warning. Do not use |
 
 **`random` refuses to run when PowerShell transcription is enabled**, by machine or by user policy:
