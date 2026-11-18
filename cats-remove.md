@@ -15,7 +15,7 @@ cats remove <recipe> [arguments]
 ```bat
 cats remove User mario                        :: asks whether to delete the profile
 cats remove User mario delete-profile         :: deletes it, no question
-cats remove User AzureAD\mario@contoso.com keep-profile
+cats remove User mario@contoso.com keep-profile  :: tenant 365 account, by its UPN
 ```
 
 Run it from an elevated prompt, signed in as an account other than the one removed.

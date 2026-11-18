@@ -144,8 +144,8 @@ cats remove User <username> [delete-profile|keep-profile]
 ```
 
 Takes an account off the machine. The name is given as it is typed elsewhere — `mario`,
-`DOMAIN\mario`, `AzureAD\mario@tenant`, `mario@tenant` — or as the SID itself. The account is told
-apart by its SID, because what can be removed depends on where it lives:
+`DOMAIN\mario`, `mario@tenant` — or as the SID itself. The account is told apart by its SID, because
+what can be removed depends on where it lives:
 
 | Kind | SID | What happens |
 |---|---|---|
@@ -168,6 +168,11 @@ goes the way User Profiles in System Properties deletes it — `Win32_UserProfil
 exported first to `C:\Admin\Others\Profiles\<SID>.reg`. A domain or tenant account keeps its SID, so
 importing that file gives it its profile back if it returns.
 
+**A tenant account is given by its UPN**, `mario@contoso.com`: the recipe puts `AzureAD\` in front of
+it by itself, so typing `AzureAD\mario@contoso.com` works as well but is not needed. The short name
+alone, `mario`, is not a tenant account: it is taken as a local account, and if the machine has a local
+account by that name that is the one removed.
+
 A tenant or domain account the machine can no longer translate — the device offline, the account gone
 from the directory — is looked for among the names Windows cached at its first sign-in. Failing that the
 recipe lists the profiles of the accounts it cannot name, with their SIDs, and `cats remove User <SID>`
@@ -189,7 +194,7 @@ stayed.
 
 ```bat
 cats remove User mario                          :: local account, asks about the profile
-cats remove User AzureAD\mario@contoso.com keep-profile
+cats remove User mario@contoso.com keep-profile    :: tenant 365 account, keeps the profile
 cats remove User S-1-12-1-1111-2222-3333-4444 delete-profile
 ```
 
