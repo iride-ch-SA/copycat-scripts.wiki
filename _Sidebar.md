@@ -13,6 +13,7 @@
 * [cats create](cats-create)
 * [cats deploy](cats-deploy)
 * [cats clean](cats-clean)
+* [cats remove](cats-remove)
 * [cats resume](cats-resume)
 
 **Recipes**

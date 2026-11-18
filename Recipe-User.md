@@ -1,6 +1,6 @@
 # Recipe: User
 
-Local user accounts. The only recipe that implements three verbs.
+Local user accounts, and the removal of any account from the machine. The only recipe that implements four verbs.
 
 ```
 cats create User <username> [password|ask|random] [Administrators|no-rdp] [hide]
@@ -8,6 +8,7 @@ cats create Admin <username> [password|ask|random] [hide]
 cats prepare User <username> show|hide
 cats clean User <username> [ask|random]
 cats clean itadmin [ask|random] [keep-downloads|clear-downloads]
+cats remove User <username> [delete-profile|keep-profile]
 ```
 
 ## create
@@ -134,6 +135,62 @@ again; to empty what is left, close the program and call the helper on its own, 
 
 ```bat
 powershell -noprofile -executionpolicy bypass -command "& C:\Admin\Scripts\ps\clear-downloads.ps1"
+```
+
+## remove
+
+```
+cats remove User <username> [delete-profile|keep-profile]
+```
+
+Takes an account off the machine. The name is given as it is typed elsewhere — `mario`,
+`DOMAIN\mario`, `AzureAD\mario@tenant`, `mario@tenant` — or as the SID itself. The account is told
+apart by its SID, because what can be removed depends on where it lives:
+
+| Kind | SID | What happens |
+|---|---|---|
+| local | `S-1-5-21-<this machine>-<RID>` | the account is deleted, with its value under `Winlogon\SpecialAccounts\UserList` |
+| domain | `S-1-5-21-<the domain>-<RID>` | the account stays in the domain; what this machine holds of it is taken |
+| tenant 365 (Entra) | `S-1-12-1-…` | the account stays in the tenant; what this machine holds of it is taken |
+
+What the machine holds of a domain or tenant account: its membership of every local group
+(`Administrators`, `Users`, `Remote Desktop Users`, `Network Configuration Operators`), and its place on
+the sign-in screen — the identity Windows cached at its first sign-in under
+`HKLM\SOFTWARE\Microsoft\IdentityStore` (`Cache\<SID>`, and the `Sid2Name` and `Name2Sid` entries of
+`LogonCache`), and the last-signed-in tile under `Authentication\LogonUI` when it is this account. A
+local account leaves its groups by itself when it is deleted.
+
+**The profile.** Without an option the recipe asks `y/N` before anything changes; anything but `y` keeps
+it. `delete-profile` deletes it and `keep-profile` keeps it, neither of them asking. Deleted, the profile
+goes the way User Profiles in System Properties deletes it — `Win32_UserProfile`: the folder, the
+`ProfileList` and the `ProfileGuid` entries. Kept, the folder stays on disk with every file in it and the
+`ProfileList` entry goes, so that Windows stops treating it as the profile of an account; that entry is
+exported first to `C:\Admin\Others\Profiles\<SID>.reg`. A domain or tenant account keeps its SID, so
+importing that file gives it its profile back if it returns.
+
+A tenant or domain account the machine can no longer translate — the device offline, the account gone
+from the directory — is looked for among the names Windows cached at its first sign-in. Failing that the
+recipe lists the profiles of the accounts it cannot name, with their SIDs, and `cats remove User <SID>`
+takes the one meant. The folder name of a profile is never taken as the account: it is a guess, and
+the step after it deletes.
+
+**Refused, with nothing touched:** an account the machine does not know; the account running the prompt;
+the built-in accounts (RID below 1000); the last enabled local administrator; an account signed in,
+whose profile is in use — sign it out or restart; a prompt that is not elevated.
+
+**What this does not do.** A domain account keeps the rights its domain gives it: `Domain Users` is a
+member of `Users`, so it can sign in again and gets a new profile. A tenant account the same, wherever
+the tenant lets its users sign in to joined devices. The account is removed from the machine as it
+stands, not barred from it. The cached domain logons Windows keeps for offline sign-in are not per
+account and are not touched.
+
+Exit codes: `0` removed, `1` refused or wrong arguments, `2` removed in part — the lines above say what
+stayed.
+
+```bat
+cats remove User mario                          :: local account, asks about the profile
+cats remove User AzureAD\mario@contoso.com keep-profile
+cats remove User S-1-12-1-1111-2222-3333-4444 delete-profile
 ```
 
 ## prepare

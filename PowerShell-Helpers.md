@@ -237,6 +237,21 @@ folder. A transcript started by hand with `Start-Transcript` cannot be detected.
 
 In every case the account is left enabled and without an expiry date.
 
+## remove-user.ps1
+
+```
+remove-user.ps1 -username <name|SID> [-ProfileMode ask|delete|keep]
+```
+
+The helper behind [`cats remove User`](Recipe-User#remove). Finds the SID — the cascade of
+`lib-account.ps1`, then the names cached under `IdentityStore` — and tells the account apart by it:
+local when the SAM answers for it or the SID belongs to this machine, tenant on `S-1-12-1`, domain on any
+other `S-1-5-21`. Then, in this order: the refusals, the profile question, the local group memberships
+of a domain or tenant account (read through `Get-LocalGroupMember`, with the `WinNT` provider as the
+fallback, and read back after the removal), the profile, the local account, the `IdentityStore` cache
+and the `LogonUI` last-signed-in values. Exit codes `0`, `1` refused with nothing touched, `2` removed
+in part.
+
 ## clear-downloads.ps1
 
 ```

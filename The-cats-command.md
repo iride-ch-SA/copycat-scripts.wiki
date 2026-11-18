@@ -22,6 +22,7 @@ cannot rewrite the files this run is reading: `%CATS_HOME%` is that copy and `%C
 | `create` | implemented | [cats create](cats-create) |
 | `deploy` | implemented | [cats deploy](cats-deploy) |
 | `clean` | implemented | [cats clean](cats-clean) |
+| `remove` | implemented | [cats remove](cats-remove) |
 | `resume` | implemented | [cats resume](cats-resume) |
 | `uninstall` | **not implemented** — prints the call and does nothing | — |
 | `set` | **not implemented** — prints the call and does nothing | — |
