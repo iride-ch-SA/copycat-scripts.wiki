@@ -28,7 +28,7 @@ Maintenance and reclamation. Two of these shortcuts are disruptive; they are mar
 | `network` | `ipconfig /release` + `/renew`, `/flushdns`, then every connection profile set to **Private** |
 | `win-updates` | Stops `wuauserv` and `bits`, empties `%windir%\SoftwareDistribution`, restarts them — **a restart is needed afterwards**, and it is asked for, not ordered |
 | `Windows` | The same as `cats clean Microsoft.Windows`, arguments included: `cats clean Windows list` |
-| `itadmin` | New password for the `itadmin` account, via the `User` recipe |
+| `itadmin` | New password for the `itadmin` account, via the `User` recipe, then its Downloads folder emptied after a `y` — `keep-downloads` leaves it, `clear-downloads` empties it without asking, and run by another account it is not touched. See [User](Recipe-User#the-downloads-folder-of-itadmin) |
 
 **`cats clean win-updates` needs a restart, and asks for one rather than ordering it.** The Windows
 Update store is built again at the next start, so the machine has to be restarted before it is used.
@@ -84,8 +84,10 @@ are counted in the report: a run after a restart takes them.
 ## Usage
 
 ```bat
-cats clean itadmin              :: new random password for itadmin, shown once
+cats clean itadmin              :: new random password for itadmin, shown once, then Downloads emptied after a y
 cats clean itadmin ask          :: typed in instead of generated
+cats clean itadmin keep-downloads   :: the password, and the Downloads folder left as it is
+cats clean itadmin clear-downloads  :: the password, and the Downloads folder emptied without asking
 cats clean User mario random
 cats clean Microsoft.Teams   :: every Teams off the machine, for every user
 cats clean Microsoft.Windows :: consumer apps off, workplace settings on, Windows 11 only

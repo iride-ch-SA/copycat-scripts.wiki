@@ -105,7 +105,8 @@ copy of it.
 **No password is changed by the chain.** Changing the `itadmin` password is the last step of the
 **deployment procedure**, which goes on after this chain has finished and includes whatever is
 particular to the client. It is done by hand: the operator runs `cats clean User itadmin random`, reads
-the new password and files it. A generated password set by a chain nobody is watching cannot be read
+the new password and files it, and is then asked whether to empty the Downloads folder of `itadmin`
+([User](Recipe-User#the-downloads-folder-of-itadmin)). A generated password set by a chain nobody is watching cannot be read
 back.
 
 **Best effort by construction.** Autologon does not verify the credentials it is given, and Exchange

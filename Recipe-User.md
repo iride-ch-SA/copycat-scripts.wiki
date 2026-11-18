@@ -7,7 +7,7 @@ cats create User <username> [password|ask|random] [Administrators|no-rdp] [hide]
 cats create Admin <username> [password|ask|random] [hide]
 cats prepare User <username> show|hide
 cats clean User <username> [ask|random]
-cats clean itadmin [ask|random]
+cats clean itadmin [ask|random] [keep-downloads|clear-downloads]
 ```
 
 ## create
@@ -91,11 +91,50 @@ when the transcript is acceptable and treated as secret material. A transcript s
 
 ```bat
 cats clean User <username> [ask|random]
-cats clean itadmin [ask|random]
+cats clean itadmin [ask|random] [keep-downloads|clear-downloads]
 ```
 
 Sets a new password on an existing account and leaves it enabled and without expiry. **`random` is the
 default** when no keyword is given. A third argument that is neither `ask` nor `random` is an error.
+
+### The Downloads folder of itadmin
+
+**For `itadmin`, once the password is set, the recipe also empties its Downloads folder.** What was
+downloaded while the machine was being prepared — installers, drivers, tools — would otherwise leave
+with it. `cats clean itadmin` and `cats clean User itadmin` are the same command and both do it; no
+other account has its Downloads folder touched.
+
+| Option | Behaviour |
+|---|---|
+| *(none)* | The folder is named, with the number of items and their size, and emptied after a `y`. Anything else, Enter included, leaves it as it is |
+| `keep-downloads` | The folder is left as it is, without asking |
+| `clear-downloads` | The folder is emptied, without asking |
+
+**Only when the command is run by `itadmin`.** The folder is the one of the account running the
+prompt, read from `HKCU`, so when another administrator runs `cats clean itadmin` the Downloads folder
+is not touched and nothing is asked, whichever option was typed — one line says so.
+
+The option can take the place of the password keyword or follow it: `cats clean itadmin keep-downloads`
+generates the password as `cats clean itadmin random keep-downloads` does, and
+`cats clean itadmin clear-downloads ask` is read as `cats clean itadmin ask clear-downloads`. Two
+download options together, or a fourth argument that is not one of them, is an error. Given for an
+account other than `itadmin`, the option is ignored with a warning.
+
+The folder is read where Windows keeps it — the Downloads known folder under
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders` — because it can have been
+moved, with `%USERPROFILE%\Downloads` as the fallback. Items are **deleted**, not moved to the recycle
+bin. `desktop.ini` stays: it is what gives the folder its localised name in Explorer. A folder pointed
+at the profile itself, at the root of a drive, at the Windows folder or at the public profile is
+refused, and nothing in it is removed.
+
+A file still open in a program cannot be removed: the rest goes, and the recipe exits `2` with a
+warning — the password is set either way. Running `cats clean itadmin` again would change the password
+again; to empty what is left, close the program and call the helper on its own, from the prompt of
+`itadmin`:
+
+```bat
+powershell -noprofile -executionpolicy bypass -command "& C:\Admin\Scripts\ps\clear-downloads.ps1"
+```
 
 ## prepare
 
@@ -119,7 +158,8 @@ nothing said so.
 ## Implementation
 
 `ps\set-user-password.ps1` does the work for `ask` and `random`, with `-create` when the account has to
-be created; the literal-password path still calls `net user /add` directly. Every group membership goes
+be created, and [`ps\clear-downloads.ps1`](PowerShell-Helpers#clear-downloadsps1) empties the Downloads
+folder of `itadmin` after `clean`; the literal-password path still calls `net user /add` directly. Every group membership goes
 through [`ps\set-localgroup-member.ps1`](PowerShell-Helpers#set-localgroup-memberps1), which names the
 group by SID and reads it back afterwards — a builtin group is translated on a localised Windows, so the
 hardcoded `net localgroup administrators` this recipe used before fails wherever the group is not called

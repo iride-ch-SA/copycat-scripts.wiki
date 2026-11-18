@@ -1,6 +1,6 @@
 # PowerShell helpers
 
-The twenty-two scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
+The twenty-five scripts in `C:\Admin\Scripts\ps\`, plus the two libraries they share (`lib-account.ps1` and `lib-driver-ids.ps1`, below). They are always called by a recipe with
 `-noprofile -executionpolicy bypass` — or, for `papercut-hive.ps1`, by the sign-in script a recipe prepares —, never directly by an operator, but knowing what they do explains
 the behaviour of the recipes above them.
 
@@ -236,6 +236,30 @@ shown on screen would be written to the transcript file; it reports the policy k
 folder. A transcript started by hand with `Start-Transcript` cannot be detected.
 
 In every case the account is left enabled and without an expiry date.
+
+## clear-downloads.ps1
+
+```
+clear-downloads.ps1 [-Account itadmin] [-Mode ask|yes] [-Folder <path>]
+```
+
+Empties the Downloads folder of the account running it, after the password of `itadmin` is set by the
+[User recipe](Recipe-User#the-downloads-folder-of-itadmin). Only when `%USERNAME%` is `-Account`: the
+folder is read from `HKCU`, so run by anybody else it touches nothing and asks nothing, and exits `0`.
+
+* `-Mode ask` — names the folder, the number of items and their size, and empties it after `y` or
+  `yes`; anything else leaves it;
+* `-Mode yes` — empties it without asking;
+* `-Folder` — skips the registry and works on the folder given, which is how the script is proved
+  away from Windows.
+
+The folder is the Downloads known folder, `{374DE290-123F-4565-9164-39C4925E467B}` under
+`User Shell Folders`, expanded, with `%USERPROFILE%\Downloads` as the fallback. `desktop.ini` is kept.
+A folder that is the profile, a drive root, `%SystemRoot%` or `%PUBLIC%` is refused. Items are deleted,
+not recycled.
+
+Exits `0` when the folder was emptied, was already empty or missing, was left by the answer, or is not
+the running account's; `2` when something stayed in it — a file in use — or the folder was refused.
 
 ## nvidia-driver-lookup.ps1
 
