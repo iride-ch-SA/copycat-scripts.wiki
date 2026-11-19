@@ -37,7 +37,7 @@ than to standard output, so a verbose run does not pollute a capture.
 ## set-localgroup-member.ps1
 
 ```
-set-localgroup-member.ps1 -username <name> -sid <S-1-5-32-x> [-quiet]
+set-localgroup-member.ps1 -username <name> -sid <S-1-5-32-x> [-remove] [-quiet]
 ```
 
 Adds one account to a builtin local group and **proves the membership by reading the group back**. Used
@@ -45,6 +45,12 @@ by [`cats create User`](Recipe-User) for the three memberships it hands out: `Us
 `Administrators` `S-1-5-32-544`, `Remote Desktop Users` `S-1-5-32-555`. It exits `0` when the account is
 a member — added now, or already was — and `2` on error: the caller asks for a membership, not for a
 change, so an account already in the group is a success.
+
+With **`-remove`** it takes the account out instead, for
+[`cats prepare User <account> no-rdp`](Recipe-User#remote-desktop-rdp-and-no-rdp), and the same holds the other way
+round: `0` when the account is not a member — taken out now, or never in. Three ways out, in this order:
+`Remove-LocalGroupMember` by SID, the `WinNT` ADSI provider, which takes a member by its SID too, and
+`net localgroup … /delete`; then the group is read back.
 
 **The group is named by SID, never by name.** On a localised Windows the builtin groups are translated —
 `Operatori di configurazione di rete` was measured on an Italian machine, and `Utenti`,

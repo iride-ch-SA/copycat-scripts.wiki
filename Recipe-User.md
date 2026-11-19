@@ -5,7 +5,7 @@ Local user accounts, and the removal of any account from the machine. The only r
 ```
 cats create User <username> [password|ask|random] [Administrators|no-rdp] [hide]
 cats create Admin <username> [password|ask|random] [hide]
-cats prepare User <username> show|hide
+cats prepare User <username> show|hide|rdp|no-rdp
 cats clean User <username> [ask|random]
 cats clean itadmin [ask|random] [keep-downloads|clear-downloads]
 cats remove User <username> [delete-profile|keep-profile]
@@ -26,8 +26,8 @@ Why the guard is needed: `New-LocalUser` accepts `gianni@tenant.ch` — `@` is *
 characters a local account name may not have — so without it a **local homonym of the cloud account**
 is created and duly added to Users and Remote Desktop Users, without a single error. For an account
 that lives in a domain or in a tenant the verbs that apply are
-[`cats prepare Userlogin`](Recipe-Userlogin) and [`cats prepare WireGuard`](Recipe-WireGuard), which
-work on the account as it is.
+[`cats prepare Userlogin`](Recipe-Userlogin), [`cats prepare WireGuard`](Recipe-WireGuard) and
+[`cats prepare User <account> rdp`](#remote-desktop-rdp-and-no-rdp), which work on the account as it is.
 
 The account is created enabled and with no expiry date, and it is **always** made a member of
 **Users**. Everything else follows the options:
@@ -202,7 +202,10 @@ cats remove User S-1-12-1-1111-2222-3333-4444 delete-profile
 
 ```bat
 cats prepare User <username> show|hide
+cats prepare User <account> rdp|no-rdp
 ```
+
+### Sign-in screen: show and hide
 
 Adds or removes the user under
 `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList`. Hidden means not
@@ -217,13 +220,51 @@ Until this was fixed the typed text was written as the name of the value — `re
 and returns `0` — so the recipe reported success while the account stayed on the sign-in screen and
 nothing said so.
 
+### Remote Desktop: rdp and no-rdp
+
+`rdp` puts an account that **already exists** into Remote Desktop Users, `S-1-5-32-555`; `no-rdp` takes
+it out. It is the membership `cats create User` hands out to the local accounts it creates, given here to
+any account the machine can translate: a local name, `DOMAIN\user`, or a tenant 365 account by its UPN,
+`mario@contoso.com` — the recipe puts `AzureAD\` in front of it, as `cats prepare WireGuard` and
+`cats remove User` do. The short name alone, `mario`, is taken as a local account.
+
+```bat
+cats prepare User mario@contoso.com rdp       :: tenant 365 account
+cats prepare User CONTOSO\gianni rdp          :: domain account
+cats prepare User mario no-rdp                :: local account, taken out
+```
+
+The group is named by SID — it is `Utenti desktop remoto` on an Italian Windows — and read back after the
+change. An account that is already a member, for `rdp`, or is not one, for `no-rdp`, is a success. The
+membership counts from the account's next sign-in.
+
+**This is the membership and nothing else.** Remote Desktop itself is turned on in Settings, System,
+Remote Desktop, or by group policy, and no recipe turns it on. After `rdp` the recipe reads the switch —
+the group policy value when there is one, which wins over Settings — and if Remote Desktop is off it says
+so: the account is a member, and nobody connects until the switch is on.
+
+`no-rdp` does not bar an administrator: members of Administrators connect without being in Remote Desktop
+Users.
+
+**Connecting with a tenant 365 account** (Microsoft,
+[Connect to remote Microsoft Entra joined device](https://learn.microsoft.com/en-us/windows/client-management/client-tools/connect-to-remote-aadj-pc)):
+the user name is typed as `mario@contoso.com` or `AzureAD\mario@contoso.com`. From a device joined or
+registered to the same tenant that is enough; from any other device, Remote Desktop Connection needs
+*Use a web account to sign in to the remote computer* in the Advanced tab, and the remote machine is
+then named by its host name, not by IP address. An Entra **group** put in Remote Desktop Users is not
+honoured at a Remote Desktop sign-in unless Network Level Authentication is turned off: the recipe takes
+single accounts.
+
+Exit codes: `0` done, `1` wrong arguments, `2` the membership could not be changed, or `rdp` succeeded on
+a machine with Remote Desktop off — the lines above say which.
+
 ## Implementation
 
 `ps\set-user-password.ps1` does the work for `ask` and `random`, with `-create` when the account has to
 be created, and [`ps\clear-downloads.ps1`](PowerShell-Helpers#clear-downloadsps1) empties the Downloads
 folder of `itadmin` after `clean`; the literal-password path still calls `net user /add` directly. Every group membership goes
-through [`ps\set-localgroup-member.ps1`](PowerShell-Helpers#set-localgroup-memberps1), which names the
-group by SID and reads it back afterwards — a builtin group is translated on a localised Windows, so the
+through [`ps\set-localgroup-member.ps1`](PowerShell-Helpers#set-localgroup-memberps1) — with
+`-remove` for `no-rdp` —, which names the group by SID and reads it back afterwards — a builtin group is translated on a localised Windows, so the
 hardcoded `net localgroup administrators` this recipe used before fails wherever the group is not called
 that.
 

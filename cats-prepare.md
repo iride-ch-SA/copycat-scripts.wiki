@@ -16,7 +16,7 @@ software — that is [`cats install`](cats-install).
 | [Cats.Utils](Recipe-Cats.Utils) | Disk Cleanup profile, widgets disabled, power saving reset. **Interactive** |
 | [PaperCut.Hive](Recipe-PaperCut.Hive) | `cats prepare PaperCut.Hive` — the empty key file of the customer and the sign-in line that installs and links the print client |
 | [Userlogin](Recipe-Userlogin) | `cats prepare Userlogin [<account>]` — writes the empty sign-in hook of the machine, or of one user |
-| [User](Recipe-User) | `cats prepare User <name> show\|hide` — shows or hides a local user on the sign-in screen |
+| [User](Recipe-User) | `cats prepare User <name> show\|hide` — shows or hides a local user on the sign-in screen; `cats prepare User <account> rdp\|no-rdp` — puts an existing account, local, domain or tenant 365, into Remote Desktop Users or takes it out |
 | [Microsoft.Windows](Recipe-Microsoft.Windows) | `cats prepare Microsoft.Windows` — NuGet and `PSWindowsUpdate`, what `cats update Windows` needs, once per machine |
 | [Machine](Recipe-Machine) | `cats prepare Machine` — gives the machine a random name `PC-XXXXXXXXX` and **reboots it at once** |
 | [WireGuard](Recipe-WireGuard) | `cats prepare WireGuard <name>\|users` — lets non-administrators start and stop the tunnels |
@@ -46,6 +46,7 @@ cats prepare AdminFolders
 cats prepare Scripts
 cats prepare Utils
 cats prepare User mario hide
+cats prepare User mario@contoso.com rdp
 cats prepare Userlogin
 cats prepare Userlogin gianni@tenant.ch
 cats prepare WireGuard mario
