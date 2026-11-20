@@ -22,6 +22,7 @@
 * [Adobe.Acrobat.Reader](Recipe-Adobe.Acrobat.Reader)
 * [BgInfo](Recipe-BgInfo)
 * [Brother.LabelPrinter](Recipe-Brother.LabelPrinter)
+* [Brother.PTouch](Recipe-Brother.PTouch)
 * [Cats.AdminFolders](Recipe-Cats.AdminFolders)
 * [Cats.Base](Recipe-Cats.Base)
 * [Cats.Scripts](Recipe-Cats.Scripts)
