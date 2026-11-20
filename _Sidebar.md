@@ -21,6 +21,7 @@
 * [Recipe index](Recipes)
 * [Adobe.Acrobat.Reader](Recipe-Adobe.Acrobat.Reader)
 * [BgInfo](Recipe-BgInfo)
+* [Brother.LabelPrinter](Recipe-Brother.LabelPrinter)
 * [Cats.AdminFolders](Recipe-Cats.AdminFolders)
 * [Cats.Base](Recipe-Cats.Base)
 * [Cats.Scripts](Recipe-Cats.Scripts)
